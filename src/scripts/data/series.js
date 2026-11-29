@@ -2193,4 +2193,16 @@ export const SERIES = [
       { season: 1, srcs: Array(74).fill("") },
     ],
   },
+  {
+    title: "Si los deseos mataran",
+    addedAt: "2026-11-28",
+    genre: "misterio",
+    gradient: ["#121418", "#4a3a5c"],
+    tmdbShow: "기리고",
+    tmdbId: 285838,
+    tmdbYear: 2026,
+    seasons: [
+      { season: 1, srcs: Array(8).fill("") },
+    ],
+  },
 ];
