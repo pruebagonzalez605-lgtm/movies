@@ -1,4 +1,4 @@
-import { MOVIES } from "../data/movies.js?v=20261127-1836";
+import { MOVIES } from "../data/movies.js?v=20261202-1407";
 import {
   GENRE_DEFINITIONS,
   GENRE_BY_ID,
@@ -15,7 +15,7 @@ let tmdbServicePromise = null;
 
 function loadTmdbService() {
   if (!tmdbServicePromise) {
-    tmdbServicePromise = import("../services/tmdb.js?v=20261127-1836")
+    tmdbServicePromise = import("../services/tmdb.js?v=20261202-1407")
       .catch((error) => {
         tmdbServicePromise = null;
         throw error;
@@ -26,7 +26,7 @@ function loadTmdbService() {
 
 function loadSeriesData() {
   if (!seriesDataPromise) {
-    seriesDataPromise = import("../data/series.js?v=20261127-1836")
+    seriesDataPromise = import("../data/series.js?v=20261202-1407")
       .then((module) => module.SERIES)
       .catch((error) => {
         seriesDataPromise = null;
@@ -65,10 +65,22 @@ function escapeRegExp(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+const compactText = (str) => str.replace(/[^a-z0-9]+/g, "");
+
+// Cada palabra de la busqueda tiene que ser el inicio de una palabra del
+// titulo: "avenger" encuentra "Avengers" y "infinity aveng" tambien. Antes se
+// exigia la palabra completa y "avenger" no daba ningun resultado. Si no, se
+// compara sin espacios ni guiones ("spiderman" -> "Spider-Man").
 function queryMatches(haystack, normalizedQuery) {
   if (!normalizedQuery) return false;
-  const pattern = new RegExp(`\\b${escapeRegExp(normalizedQuery)}\\b`, "i");
-  return pattern.test(haystack);
+  const words = normalizedQuery.split(/[^a-z0-9]+/).filter(Boolean);
+  if (words.length && words.every((word) => new RegExp(`\\b${escapeRegExp(word)}`, "i").test(haystack))) {
+    return true;
+  }
+  const compactQuery = compactText(normalizedQuery);
+  if (compactQuery.length < 3) return false;
+  const titleWords = haystack.split(/[^a-z0-9]+/).filter(Boolean);
+  return titleWords.some((_, index) => titleWords.slice(index).join("").startsWith(compactQuery));
 }
 
 export function parseAddedAt(item) {

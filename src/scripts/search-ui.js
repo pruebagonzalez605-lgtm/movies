@@ -1,14 +1,45 @@
 let searchModulePromise = null;
 
-function searchSite(query, options) {
+function loadSearchModule() {
   if (!searchModulePromise) {
-    searchModulePromise = import("./shared/catalog-data.js?v=20261127-1836")
+    searchModulePromise = import("./shared/catalog-data.js?v=20261202-1407")
       .catch((error) => {
         searchModulePromise = null;
         throw error;
       });
   }
-  return searchModulePromise.then((module) => module.searchSite(query, options));
+  return searchModulePromise;
+}
+
+function searchSite(query, options) {
+  return loadSearchModule().then((module) => module.searchSite(query, options));
+}
+
+function smallPosterUrl(url) {
+  return url
+    .replace("image.tmdb.org/t/p/w500/", "image.tmdb.org/t/p/w342/")
+    .replace(/(\._V1_FMjpg_)(?:UX|UY)\d+(_\.jpg)/i, "$1UX342$2");
+}
+
+function paintPoster(art, url) {
+  art.style.background = "";
+  art.style.backgroundImage = `linear-gradient(180deg, rgba(8,8,12,0.08), rgba(8,8,12,0.72)), url('${smallPosterUrl(url)}')`;
+  art.style.backgroundSize = "cover";
+  art.style.backgroundPosition = "center";
+}
+
+// Casi ninguna pelicula del catalogo trae poster propio: se pide a TMDB, igual
+// que en la pagina de resultados (antes el desplegable salia con un degradado).
+async function loadDropdownPoster(result, art) {
+  if (!result.sourceItem) return;
+  try {
+    const module = await loadSearchModule();
+    const resolver = result.kind === "movie" || result.kind === "saga"
+      ? module.resolveMovieCardPoster
+      : module.resolveSeriesCardPoster;
+    const url = await resolver(result.sourceItem);
+    if (url && url !== "..." && art.isConnected) paintPoster(art, url);
+  } catch { /* se queda el degradado */ }
 }
 
 function buildDropdownCard(result) {
@@ -26,14 +57,10 @@ function buildDropdownCard(result) {
 
   const art = link.querySelector(".site-search-result-art");
   if (result.poster) {
-    const posterUrl = result.poster
-      .replace("image.tmdb.org/t/p/w500/", "image.tmdb.org/t/p/w342/")
-      .replace(/(\._V1_FMjpg_)(?:UX|UY)\d+(_\.jpg)/i, "$1UX342$2");
-    art.style.backgroundImage = `linear-gradient(180deg, rgba(8,8,12,0.08), rgba(8,8,12,0.72)), url('${posterUrl}')`;
-    art.style.backgroundSize = "cover";
-    art.style.backgroundPosition = "center";
+    paintPoster(art, result.poster);
   } else {
     art.style.background = `linear-gradient(160deg, ${result.gradient[0]}, ${result.gradient[1]})`;
+    loadDropdownPoster(result, art);
   }
 
   return link;
