@@ -2276,4 +2276,22 @@ export const SERIES = [
       { season: 1, srcs: Array(8).fill("") },
     ],
   },
+  {
+    title: "Yellowjackets",
+    addedAt: "2026-12-07",
+    genre: "drama",
+    gradient: ["#14160f", "#6b5a1e"],
+    tmdbShow: "Yellowjackets",
+    tmdbId: 117488,
+    tmdbYear: 2021,
+    poster: "https://image.tmdb.org/t/p/w500/xRnGrn7Z7SC0KIBodocoU1QgDZF.jpg",
+    seasons: [
+      { season: 1, srcs: Array(10).fill("") },
+      { season: 2, srcs: Array(9).fill("") },
+      { season: 3, srcs: Array(10).fill("") },
+      // La temporada 4 sigue en emision (10 capitulos, uno por semana):
+      // solo se listan los ya estrenados. Ir subiendo el numero.
+      { season: 4, srcs: Array(3).fill("") },
+    ],
+  },
 ];
