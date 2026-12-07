@@ -1,4 +1,4 @@
-import { MOVIES } from "../data/movies.js?v=20261202-1407";
+import { MOVIES } from "../data/movies.js?v=20261207-1801";
 import {
   GENRE_DEFINITIONS,
   GENRE_BY_ID,
@@ -15,7 +15,7 @@ let tmdbServicePromise = null;
 
 function loadTmdbService() {
   if (!tmdbServicePromise) {
-    tmdbServicePromise = import("../services/tmdb.js?v=20261202-1407")
+    tmdbServicePromise = import("../services/tmdb.js?v=20261207-1801")
       .catch((error) => {
         tmdbServicePromise = null;
         throw error;
@@ -26,7 +26,7 @@ function loadTmdbService() {
 
 function loadSeriesData() {
   if (!seriesDataPromise) {
-    seriesDataPromise = import("../data/series.js?v=20261202-1407")
+    seriesDataPromise = import("../data/series.js?v=20261207-1801")
       .then((module) => module.SERIES)
       .catch((error) => {
         seriesDataPromise = null;
@@ -122,6 +122,16 @@ export async function getSeries() {
 
 export function getMoviesSorted() {
   return sortCatalogItems(MOVIES);
+}
+
+/**
+ * Pelicula destacada del inicio: la mas nueva de las 12 primeras que tenga
+ * poster guardado. tools/sync-home-feature.mjs usa esta misma funcion para
+ * dejar su poster precargado en index.html.
+ */
+export function getFeaturedMovie() {
+  const movies = getMoviesSorted().slice(0, 12);
+  return movies.find((movie) => movie.poster && movie.poster !== "...") || movies[0] || null;
 }
 
 export async function getSeriesSorted() {
@@ -264,7 +274,13 @@ export function buildEpisodePlayerUrl(serie, seasonNumber, episodeNumber) {
   return `./player.html?${params.toString()}`;
 }
 
+// El poster escrito en los datos manda: TMDB solo se consulta para las
+// entradas que todavia no lo traen (tools/fill-posters.mjs los rellena).
+const savedPoster = (item) => (item && item.poster && item.poster !== "..." ? item.poster : null);
+
 export async function resolveMovieCardPoster(movie) {
+  const saved = savedPoster(movie);
+  if (saved) return saved;
   const tmdb = await loadTmdbService();
   return tmdb.resolveMoviePoster(movie);
 }
@@ -277,6 +293,8 @@ export async function resolveSagaCardPoster(saga) {
 }
 
 export async function resolveSeriesCardPoster(serie) {
+  const saved = savedPoster(serie);
+  if (saved) return saved;
   const tmdb = await loadTmdbService();
   const poster = await tmdb.tmdbSearchTvPoster(serie.tmdbShow || serie.title, serie.tmdbYear);
   return poster || serie.poster || null;

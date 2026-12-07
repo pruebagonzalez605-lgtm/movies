@@ -7,6 +7,7 @@ export const SERIES = [
     tmdbShow: "Stranger Things",
     tmdbId: 66732,
     tmdbYear: 2016,
+    poster: "https://image.tmdb.org/t/p/w500/AsPD90QEQsIAtSxfSjV3fN7XFpt.jpg",
     seasons: [
       {
         season: 1,
@@ -49,6 +50,7 @@ export const SERIES = [
     tmdbId: 213562,
     tmdbYear: 2026,
     saga: "Viernes 13",
+    poster: "https://image.tmdb.org/t/p/w500/3ENhExiD2fcjk5FX0AcAXcvLu9N.jpg",
     seasons: [
       {
         season: 1,
@@ -66,6 +68,7 @@ export const SERIES = [
     tmdbShow: "Lupin",
     tmdbId: 96677,
     tmdbYear: 2021,
+    poster: "https://image.tmdb.org/t/p/w500/gZ2ocZUwqVetPz9AvVVhzrFrpPA.jpg",
     seasons: [
       {
         season: 1,
@@ -101,6 +104,7 @@ export const SERIES = [
     tmdbShow: "The Handmaid's Tale",
     tmdbId: 69478,
     tmdbYear: 2017,
+    poster: "https://image.tmdb.org/t/p/w500/kAHyUzUkFv8xgJARoWEdiz9LgeY.jpg",
     seasons: [
       { season: 1, srcs: Array(10).fill("") },
       { season: 2, srcs: Array(13).fill("") },
@@ -140,6 +144,7 @@ export const SERIES = [
     tmdbShow: "Squid Game",
     tmdbId: 93405,
     tmdbYear: 2021,
+    poster: "https://image.tmdb.org/t/p/w500/74qMRUy0lwkBBi39vsQVerIDkHj.jpg",
     seasons: [
       { season: 1, srcs: Array(9).fill("") },
       { season: 2, srcs: Array(7).fill("") },
@@ -154,6 +159,7 @@ export const SERIES = [
     tmdbShow: "House",
     tmdbId: 1408,
     tmdbYear: 2004,
+    poster: "https://image.tmdb.org/t/p/w500/8yG2CZwRfZAkIGVLhy8aW1VXTJX.jpg",
     seasons: [
       { season: 1, srcs: Array(22).fill("") },
       { season: 2, srcs: Array(24).fill("") },
@@ -173,6 +179,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball Super: Beerus",
     tmdbYear: 2026,
     movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/sGuCmIy8kEmx3FWZyMj654rF6g8.jpg",
     seasons: [
       {
         season: 1,
@@ -191,6 +198,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball",
     tmdbYear: 1986,
     movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/28eMOQ6BY1JP7FT1ERzkcfIGrYM.jpg",
     seasons: [
       {
         season: 1,
@@ -223,6 +231,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball Z",
     tmdbYear: 1989,
     movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/ogH4r9HsimigseBNLzHn4uVNOxh.jpg",
     seasons: [
       {
         season: 1,
@@ -312,6 +321,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball Z Kai",
     tmdbYear: 2009,
     movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/tBfw3Gw1T4jEmFVAgFZ1O5zdn34.jpg",
     seasons: [
       {
         season: 1,
@@ -350,6 +360,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball GT",
     tmdbYear: 1996,
     movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/pLYjbFYHOX1SrHs5BQsGlmv83lZ.jpg",
     seasons: [
       {
         season: 1,
@@ -373,6 +384,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball Super",
     tmdbYear: 2015,
     movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/ruLBbIX15HrECgLJ3uZPo6X3YCN.jpg",
     seasons: [
       {
         season: 1,
@@ -403,6 +415,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball Daima",
     tmdbYear: 2024,
     movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/brd9Bp1MlH8oK2nzR6VV9imY46k.jpg",
     seasons: [
       {
         season: 1,
@@ -420,6 +433,7 @@ export const SERIES = [
     gradient: ["#3d0d0d", "#1a0f0f"],
     tmdbShow: "Dexter",
     tmdbYear: 2006,
+    poster: "https://image.tmdb.org/t/p/w500/aOu61W72LN0Nf4GeqwWB1PmQmMI.jpg",
     seasons: [
       {
         season: 1,
@@ -520,6 +534,7 @@ export const SERIES = [
     gradient: ["#1a0d08", "#5c3a1e"],
     tmdbShow: "From",
     tmdbYear: 2022,
+    poster: "https://image.tmdb.org/t/p/w500/7pHMZ6EsZfs2qZu0Lv2UGtTo5MU.jpg",
     seasons: [
       { season: 1, srcs: ["https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X1.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X2.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X3.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X4.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X5.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X6.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X7.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X8.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X9.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X10.mp4"] },
       { season: 2, srcs: ["https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM2X1.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM2X2.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM2X3.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM2X4.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM2X5.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM2X6.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM2X7.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM2X8.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM2X9.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM2X10.mp4"] },
@@ -533,6 +548,7 @@ export const SERIES = [
     gradient: ["#1a0808", "#5c0d0d"],
     tmdbShow: "American Horror Story",
     tmdbYear: 2011,
+    poster: "https://image.tmdb.org/t/p/w500/yCkPLQ10qKIUgRBXmQVVMF1h96d.jpg",
     seasons: [
       { season: 1, srcs: ["https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X1.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X2.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X3.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X4.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X5.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X6.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X7.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X8.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X9.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X10.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X11.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X12.mp4"] },
       { season: 2, srcs: ["https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS2X1.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS2X2.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS2X3.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS2X4.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS2X5.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS2X6.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS2X7.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS2X8.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS2X9.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS2X10.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS2X11.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS2X12.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS2X13.mp4"] },
@@ -555,6 +571,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Regular Show: The Lost Tapes",
     tmdbYear: 2026,
+    poster: "https://image.tmdb.org/t/p/w500/fQX1grWHT7W603p2GRQCUGaPs3J.jpg",
     seasons: [
       {
         season: 1,
@@ -578,6 +595,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "IT: Welcome to Derry",
     tmdbYear: 2025,
+    poster: "https://image.tmdb.org/t/p/w500/2titW404dPYOzK5NElQoAJ2ivK5.jpg",
     seasons: [
       {
         season: 1,
@@ -600,6 +618,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Rick and Morty",
     tmdbYear: 2013,
+    poster: "https://image.tmdb.org/t/p/w500/arSWOHGl9uQvhDrWjgyl3aaypca.jpg",
     seasons: [
       {
         season: 1,
@@ -745,6 +764,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Dark",
     tmdbYear: 2017,
+    poster: "https://image.tmdb.org/t/p/w500/gw8ZlIXEg6SIx3FgMEQqmBkPYKV.jpg",
     seasons: [
       {
         season: 1,
@@ -795,6 +815,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "The Polygamist",
     tmdbYear: 2026,
+    poster: "https://image.tmdb.org/t/p/w500/2vuwqi1lb5TB2cpi7VuVCm2tTSZ.jpg",
     seasons: [
       {
         season: 1,
@@ -831,6 +852,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Beauty in Black",
     tmdbYear: 2024,
+    poster: "https://image.tmdb.org/t/p/w500/i98Jl46WBpK7ymttNOakowtNuFF.jpg",
     seasons: [
       {
         season: 1,
@@ -895,6 +917,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Breaking Bad",
     tmdbYear: 2008,
+    poster: "https://image.tmdb.org/t/p/w500/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
     seasons: [
       {
         season: 1,
@@ -987,6 +1010,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "I Will Find You",
     tmdbYear: 2026,
+    poster: "https://image.tmdb.org/t/p/w500/kfdFCPn5FuImr8a3TFlCC8cqHUI.jpg",
     seasons: [
       {
         season: 1,
@@ -1009,6 +1033,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Peaky Blinders",
     tmdbYear: 2013,
+    poster: "https://image.tmdb.org/t/p/w500/zUqNyXRfYkFAFXsqJJjKMZpjYus.jpg",
     seasons: [
       {
         season: 1,
@@ -1084,6 +1109,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Silo",
     tmdbYear: 2023,
+    poster: "https://image.tmdb.org/t/p/w500/s4yRu8IRcMLbfoUsO4q9Yuci4F0.jpg",
     seasons: [
       {
         season: 1,
@@ -1138,6 +1164,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Cien años de soledad",
     tmdbYear: 2024,
+    poster: "https://image.tmdb.org/t/p/w500/3VRa9ZM0wq2vhdMGZ1Z3UpZDkXm.jpg",
     seasons: [
       {
         season: 1,
@@ -1172,6 +1199,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Primal",
     tmdbYear: 2019,
+    poster: "https://image.tmdb.org/t/p/w500/evxTYlsABHvKkLBtwYqlW3HYnHw.jpg",
     seasons: [
       {
         season: 1,
@@ -1226,6 +1254,7 @@ export const SERIES = [
     genre: "Animacion",
     tmdbShow: "Inside Job",
     tmdbYear: 2021,
+    poster: "https://image.tmdb.org/t/p/w500/qqgile6iKxMejnC7W5LuTh4Rhit.jpg",
     seasons: [
       {
         season: 1,
@@ -1374,6 +1403,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Good American Family",
     tmdbYear: 2025,
+    poster: "https://image.tmdb.org/t/p/w500/jN4x0pgxKD0cWayIfySPhsopXIp.jpg",
     seasons: [
       {
         season: 1,
@@ -1397,6 +1427,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Gravity Falls",
     tmdbYear: 2012,
+    poster: "https://image.tmdb.org/t/p/w500/gX9NP6pWG47oAkq723TfxtkG4Pr.jpg",
     seasons: [
       {
         season: 1,
@@ -1460,6 +1491,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Game of Thrones",
     tmdbYear: 2011,
+    poster: "https://image.tmdb.org/t/p/w500/3hDtRuwTfQQYRst3kjhvp4Cogjw.jpg",
     seasons: [
       {
         season: 1,
@@ -1583,6 +1615,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Monster",
     tmdbYear: 2026,
+    poster: "https://image.tmdb.org/t/p/w500/v66pL1ryECiTML3tjiKGxFVJQ91.jpg",
     seasons: [
       {
         season: 1,
@@ -1605,6 +1638,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Mr. Robot",
     tmdbYear: 2015,
+    poster: "https://image.tmdb.org/t/p/w500/kv1nRqgebSsREnd7vdC2pSGjpLo.jpg",
     seasons: [
       {
         season: 1,
@@ -1681,6 +1715,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Medusa",
     tmdbYear: 2025,
+    poster: "https://image.tmdb.org/t/p/w500/mFsjwJdNBKDRYLqPdBFaoVCKXLq.jpg",
     seasons: [
       {
         season: 1,
@@ -1708,6 +1743,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "A Series of Unfortunate Events",
     tmdbYear: 2017,
+    poster: "https://image.tmdb.org/t/p/w500/i45WIexRV6vvMVG2c8vzvbKe6AV.jpg",
     seasons: [
       {
         season: 1,
@@ -1759,6 +1795,7 @@ export const SERIES = [
     tmdbShow: "Malcolm in the Middle",
     tmdbId: 2004,
     tmdbYear: 2000,
+    poster: "https://image.tmdb.org/t/p/w500/fiHv0SXSdW3SqnviTHn8dVVPnOh.jpg",
     seasons: [
 {
         season: 1,
@@ -1954,6 +1991,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "The Night Agent",
     tmdbYear: 2023,
+    poster: "https://image.tmdb.org/t/p/w500/gIzqJ74h9AK82eId2dE91muZdwk.jpg",
     seasons: [
       {
         season: 1,
@@ -2012,6 +2050,7 @@ export const SERIES = [
     tmdbId: 46260,
     tmdbYear: 2002,
     movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/x7zcDJHGj0QBAiGncmUgPFu4VjU.jpg",
     seasons: [
       { season: 1, srcs: Array(52).fill("") },
       { season: 2, srcs: Array(52).fill("") },
@@ -2029,6 +2068,7 @@ export const SERIES = [
     tmdbId: 31910,
     tmdbYear: 2007,
     movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/ews8shcDbRG3tY33dF0jClNvgIK.jpg",
     seasons: [
       { season: 1, srcs: Array(32).fill("") },
       { season: 2, srcs: Array(21).fill("") },
@@ -2062,6 +2102,7 @@ export const SERIES = [
     tmdbId: 70881,
     tmdbYear: 2017,
     movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/qlJS7iG25kzrlX8Bn13kfn1Qay4.jpg",
     seasons: [
       { season: 1, srcs: Array(293).fill("") },
     ],
@@ -2076,6 +2117,7 @@ export const SERIES = [
     tmdbId: 43168,
     tmdbYear: 2012,
     movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/4kJRnSOAMYlaA07UzgNkko3wMMH.jpg",
     seasons: [
       { season: 1, srcs: Array(51).fill("") },
     ],
@@ -2088,6 +2130,7 @@ export const SERIES = [
     tmdbShow: "Palacio",
     tmdbId: 297491,
     tmdbYear: 2026,
+    poster: "https://image.tmdb.org/t/p/w500/w7r5J4JPA0xku3ubCTXlDbuyoFs.jpg",
     seasons: [
       { season: 1, srcs: Array(8).fill("") },
     ],
@@ -2100,6 +2143,7 @@ export const SERIES = [
     tmdbShow: "The Body",
     tmdbId: 291507,
     tmdbYear: 2026,
+    poster: "https://image.tmdb.org/t/p/w500/gmuXlkAxFTgy3TpWFf5cJ7Xw05c.jpg",
     seasons: [
       {
         season: 1,
@@ -2126,6 +2170,7 @@ export const SERIES = [
     tmdbId: 45783,
     tmdbYear: 2012,
     movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/fAzQrphU6I8jLwvVyU63XrIFIpt.jpg",
     seasons: [
       { season: 1, srcs: Array(25).fill("") },
       { season: 2, srcs: Array(25).fill("") },
@@ -2140,6 +2185,7 @@ export const SERIES = [
     tmdbShow: "Uzak Şehir",
     tmdbId: 274556,
     tmdbYear: 2024,
+    poster: "https://image.tmdb.org/t/p/w500/q9cZuNKm7NV2Vbad4AhdMqY5kyo.jpg",
     seasons: [
       { season: 1, srcs: Array(28).fill("") },
       {
@@ -2210,6 +2256,7 @@ export const SERIES = [
     tmdbShow: "Pablo Escobar: El Patrón del Mal",
     tmdbId: 43348,
     tmdbYear: 2012,
+    poster: "https://image.tmdb.org/t/p/w500/jZqm7HFuxfH9P0LFjQZ8nzrCUHP.jpg",
     seasons: [
       // TMDB cuenta la version colombiana (113 cap.); las fuentes en latino
       // tienen la version internacional, de 74 capitulos mas largos.
@@ -2224,6 +2271,7 @@ export const SERIES = [
     tmdbShow: "기리고",
     tmdbId: 285838,
     tmdbYear: 2026,
+    poster: "https://image.tmdb.org/t/p/w500/UfderQmlqcufq6ZOULpoLmb18y.jpg",
     seasons: [
       { season: 1, srcs: Array(8).fill("") },
     ],

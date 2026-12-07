@@ -44,6 +44,19 @@ function tmdbCacheSet(key, value, ttlOverrideMs) {
   }
 }
 
+// Las busquedas de poster, id y genero no tenian limite: si TMDB no
+// contestaba, la tarjeta se quedaba esperando. Ahora se cortan a los 8 s.
+const SEARCH_TIMEOUT_MS = 8000;
+
+async function fetchSearchJson(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), SEARCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+
 export async function tmdbSearchMoviePoster(title, year) {
   const cacheKey = `movie_${title}_${year || ""}`;
   const cached = tmdbCacheGet(cacheKey);
@@ -53,8 +66,7 @@ export async function tmdbSearchMoviePoster(title, year) {
     let url = `https://api.themoviedb.org/3/search/movie?api_key=${TMDB_API_KEY}&language=${TMDB_LANG}&query=${encodeURIComponent(title)}`;
     if (year) url += `&year=${year}`;
 
-    const res = await fetch(url);
-    const data = await res.json();
+    const data = await fetchSearchJson(url);
     const result = data.results && data.results[0];
     const posterUrl = result && result.poster_path ? TMDB_IMG_BASE + result.poster_path : null;
     tmdbCacheSet(cacheKey, posterUrl);
@@ -73,8 +85,7 @@ export async function tmdbSearchTvPoster(title, year) {
     let url = `https://api.themoviedb.org/3/search/tv?api_key=${TMDB_API_KEY}&language=${TMDB_LANG}&query=${encodeURIComponent(title)}`;
     if (year) url += `&first_air_date_year=${year}`;
 
-    const res = await fetch(url);
-    const data = await res.json();
+    const data = await fetchSearchJson(url);
     const result = data.results && data.results[0];
     const posterUrl = result && result.poster_path ? TMDB_IMG_BASE + result.poster_path : null;
     tmdbCacheSet(cacheKey, posterUrl);
@@ -93,8 +104,7 @@ export async function tmdbFindTvId(title, year) {
     let url = `https://api.themoviedb.org/3/search/tv?api_key=${TMDB_API_KEY}&language=${TMDB_LANG}&query=${encodeURIComponent(title)}`;
     if (year) url += `&first_air_date_year=${year}`;
 
-    const res = await fetch(url);
-    const data = await res.json();
+    const data = await fetchSearchJson(url);
     const result = data.results && data.results[0];
     const id = result ? result.id : null;
     tmdbCacheSet(cacheKey, id);
@@ -287,8 +297,7 @@ export async function tmdbSearchMovieGenres(title, year) {
     let url = `https://api.themoviedb.org/3/search/movie?api_key=${TMDB_API_KEY}&language=${TMDB_LANG}&query=${encodeURIComponent(title)}`;
     if (year) url += `&year=${year}`;
 
-    const res = await fetch(url);
-    const data = await res.json();
+    const data = await fetchSearchJson(url);
     const result = data.results && data.results[0];
     const genreIds = result && Array.isArray(result.genre_ids) ? result.genre_ids : [];
     tmdbCacheSet(cacheKey, genreIds);
@@ -311,8 +320,7 @@ export async function tmdbSearchTvGenres(title, year) {
     let url = `https://api.themoviedb.org/3/search/tv?api_key=${TMDB_API_KEY}&language=${TMDB_LANG}&query=${encodeURIComponent(title)}`;
     if (year) url += `&first_air_date_year=${year}`;
 
-    const res = await fetch(url);
-    const data = await res.json();
+    const data = await fetchSearchJson(url);
     const result = data.results && data.results[0];
     const genreIds = result && Array.isArray(result.genre_ids) ? result.genre_ids : [];
     tmdbCacheSet(cacheKey, genreIds);

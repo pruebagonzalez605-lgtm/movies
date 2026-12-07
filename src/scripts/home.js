@@ -1,5 +1,6 @@
 import {
   buildMoviePlayerUrl,
+  getFeaturedMovie,
   getMoviesSorted,
   getSagas,
   getSeriesSorted,
@@ -11,7 +12,7 @@ import {
   slugify,
   resolveItemGenre,
   getItemGenreSync,
-} from "./shared/catalog-data.js?v=20261202-1407";
+} from "./shared/catalog-data.js?v=20261207-1801";
 import { genrePillHtml, applyGenrePillToCard } from "./ui/genre-filter.js";
 
 const moviesGrid = document.getElementById("homeMoviesGrid");
@@ -114,7 +115,7 @@ function createPosterCard({ href, title, poster, resolvePoster, gradient, isNew,
 function renderMovies() {
   if (!moviesGrid) return;
   const movies = getMoviesSorted().slice(0, 12);
-  renderFeature(movies.find((movie) => movie.poster && movie.poster !== "...") || movies[0]);
+  renderFeature(getFeaturedMovie());
   moviesGrid.replaceChildren(...movies.map((movie) => createPosterCard({
     href: buildMoviePlayerUrl(movie),
     title: movie.title,
