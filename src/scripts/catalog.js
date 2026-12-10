@@ -15,7 +15,7 @@ import {
   getItemGenreSync,
   optimizePosterUrl,
   slugify,
-} from "./shared/catalog-data.js?v=20261207-1801";
+} from "./shared/catalog-data.js?v=20261210-1420";
 import { GENRE_BY_ID } from "./config/genres.js";
 import { initKickAuthUI } from "./shared/kick-auth-ui.js";
 import {
@@ -230,7 +230,6 @@ function createMovieCard(movie, posterUrl) {
       <h3>${movie.title}</h3>
       ${genrePills}
       <p>${movie.saga ? `Parte de ${movie.saga}` : "Entrar directo al reproductor dedicado."}</p>
-      <span class="catalog-link">Ver ahora</span>
     </div>
   `;
   applyPosterImage(link.querySelector(".catalog-card-art"), posterUrl, movie.gradient || ["#1c1c22", "#141419"], {
@@ -254,7 +253,6 @@ function createSeriesCard(serie, posterUrl) {
       <h3>${serie.title}</h3>
       ${genrePills}
       <p>${serie.seasons.length} temporadas disponibles para explorar antes de reproducir.</p>
-      <span class="catalog-link catalog-link-ghost">Ver temporadas</span>
     </div>
   `;
   applyPosterImage(card.querySelector(".catalog-card-art"), posterUrl, serie.gradient || ["#1c1c22", "#141419"], {
@@ -479,7 +477,6 @@ function createSagaCard(saga, posterUrl) {
       <h3>${saga.name}</h3>
       ${genrePills}
       <p>${saga.movies.length} peliculas agrupadas en una sola vista.</p>
-      <span class="catalog-link catalog-link-ghost">Ver peliculas</span>
     </div>
   `;
   applyPosterImage(card.querySelector(".catalog-card-art"), posterUrl, saga.gradient, {
@@ -496,22 +493,21 @@ function createSagaCard(saga, posterUrl) {
 async function renderMoviesPage() {
   const movies = getMoviesSorted();
   setHeroContent({
-    kicker: "PELÍCULAS · COLEVANA",
-    title: "Tu próxima película empieza aquí.",
+    kicker: "Películas",
+    title: "Tu próxima película empieza aquí",
     intro: "Explora el catálogo, descubre algo nuevo y empieza a verlo cuando quieras.",
-    spotlight: ["Destacados", "Géneros", "Ver ahora"].map((title, index) => {
-      const movie = movies[index];
-      if (!movie) return title;
+    // Las tres mas recientes, con su genero, en vez de rotulos de relleno
+    spotlight: movies.slice(0, 3).map((movie) => {
       return {
-        label: "Vista",
-        title,
+        label: GENRE_BY_ID[getItemGenreSync(movie)]?.name || "Película",
+        title: movie.title,
         href: buildMoviePlayerUrl(movie),
         poster: movie.poster || null,
         resolvePoster: () => resolveMovieCardPoster(movie),
         gradient: movie.gradient,
       };
     }),
-    spotlightStyle: "default",
+    spotlightStyle: "compact",
   });
 
   genreState.posters = movies.map((movie) => movie.poster || null);
@@ -535,8 +531,8 @@ async function renderSeriesPage() {
   genreState.resolvedMap = new Map(series.map((serie) => [serie, getItemGenreSync(serie)]));
 
   setHeroContent({
-    kicker: "SERIES · COLEVANA",
-    title: "Una historia más. Un episodio más.",
+    kicker: "Series",
+    title: "Una historia más, un episodio más",
     intro: "Encuentra tu serie y elige exactamente la temporada y el episodio que quieres ver.",
     spotlight: series.slice(0, 3).map((serie, index) => ({
       label: `${serie.seasons.length} temporadas`,
@@ -576,8 +572,8 @@ async function renderSagasPage() {
     gradient: saga.gradient,
   }));
   setHeroContent({
-    kicker: "SAGAS · COLEVANA",
-    title: "Cada gran historia tiene más de un capítulo.",
+    kicker: "Sagas",
+    title: "Cada gran historia tiene más de un capítulo",
     intro: "Recorre franquicias completas y elige la película con la que quieres empezar.",
     spotlight: sagaSpotlight,
     spotlightStyle: "compact",

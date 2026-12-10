@@ -29,12 +29,14 @@ export function hexToRgbChannels(hex) {
   return `${(int >> 16) & 255},${(int >> 8) & 255},${int & 255}`;
 }
 
-/** Píldora de género para usar dentro de las tarjetas del catálogo */
+/**
+ * Género dentro de las tarjetas del catálogo: texto discreto, sin emoji ni
+ * color propio (el color de la pantalla lo ponen los pósters).
+ */
 export function genrePillHtml(genreId) {
   const def = GENRE_BY_ID[genreId];
   if (!def) return "";
-  const rgb = hexToRgbChannels(def.color);
-  return `<div class="card-genre-pills"><span class="card-genre-pill" style="--pill-color:${def.color};--pill-rgb:${rgb}"><span class="card-genre-pill-emoji">${def.emoji}</span>${def.name}</span></div>`;
+  return `<div class="card-genre-pills"><span class="card-genre-pill">${def.name}</span></div>`;
 }
 
 /** Inserta / actualiza la píldora de género dentro de una tarjeta ya creada */
@@ -64,19 +66,13 @@ export function applyGenrePillToCard(card, genreId) {
 }
 
 const SECTION_TEMPLATE = `
-  <div class="genre-filter-glow" aria-hidden="true"></div>
   <div class="genre-filter-header">
     <div class="genre-filter-heading">
-      <span class="genre-filter-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 5h16M7 12h10M10 19h4" />
-        </svg>
-      </span>
       <span class="genre-filter-label" data-genre-label>Género</span>
       <span class="genre-filter-status" data-genre-status aria-live="polite"></span>
     </div>
     <button type="button" class="genre-clear-btn" data-genre-clear hidden>
-      <span aria-hidden="true">✕</span> Limpiar
+      Limpiar
     </button>
   </div>
   <div class="genre-rail">
@@ -122,10 +118,6 @@ export function createGenreFilter({ mount, label = "Género", onChange } = {}) {
   function updateActiveStyles() {
     const def = state.selected ? GENRE_BY_ID[state.selected] : null;
     section.classList.toggle("has-active", Boolean(def));
-    section.style.setProperty(
-      "--active-rgb",
-      def ? hexToRgbChannels(def.color) : "232,196,104"
-    );
     chipsEl.querySelectorAll(".genre-chip").forEach((chip) => {
       const id = chip.dataset.genreId || null;
       const active = (id || null) === state.selected;
@@ -140,16 +132,13 @@ export function createGenreFilter({ mount, label = "Género", onChange } = {}) {
     }
   }
 
-  function buildChip({ id, name, emoji, color, count }) {
+  function buildChip({ id, name, count }) {
     const chip = document.createElement("button");
     chip.type = "button";
     chip.className = "genre-chip" + (id ? "" : " genre-chip-all");
     chip.dataset.genreId = id || "";
     chip.setAttribute("aria-pressed", "false");
-    chip.style.setProperty("--genre-color", color);
-    chip.style.setProperty("--genre-rgb", hexToRgbChannels(color));
     chip.innerHTML = `
-      <span class="genre-chip-emoji" aria-hidden="true">${emoji}</span>
       <span class="genre-chip-name">${name}</span>
       ${count != null ? `<span class="genre-chip-count">${count}</span>` : ""}
     `;
@@ -168,7 +157,7 @@ export function createGenreFilter({ mount, label = "Género", onChange } = {}) {
       : state.genres.reduce((sum, g) => sum + (g.count || 0), 0);
 
     chipsEl.appendChild(
-      buildChip({ id: null, name: "Todos", emoji: "✨", color: "#e8c468", count: totalCount })
+      buildChip({ id: null, name: "Todos", count: totalCount })
     );
     state.genres.forEach((g) => chipsEl.appendChild(buildChip(g)));
 

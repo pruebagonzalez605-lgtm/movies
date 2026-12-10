@@ -12,12 +12,15 @@ import {
   slugify,
   resolveItemGenre,
   getItemGenreSync,
-} from "./shared/catalog-data.js?v=20261207-1801";
+} from "./shared/catalog-data.js?v=20261210-1420";
 import { genrePillHtml, applyGenrePillToCard } from "./ui/genre-filter.js";
+import { GENRE_BY_ID } from "./config/genres.js";
 
 const moviesGrid = document.getElementById("homeMoviesGrid");
 const seriesGrid = document.getElementById("homeSeriesGrid");
 const sagasGrid = document.getElementById("homeSagasGrid");
+const featureSection = document.querySelector(".home-feature");
+const featureKicker = document.getElementById("homeFeatureKicker");
 const featureImage = document.getElementById("homeFeatureImage");
 const featureTitle = document.getElementById("homeFeatureTitle");
 const featureDescription = document.getElementById("homeFeatureDescription");
@@ -61,17 +64,51 @@ function loadPosterImage(node) {
   }
 }
 
+const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+  "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+/** "Terror · 2026 · Saga Halloween": datos reales en vez de una frase de relleno */
+function featureMeta(movie) {
+  const genre = GENRE_BY_ID[getItemGenreSync(movie)]?.name;
+  return [genre, movie.tmdbYear, movie.saga ? `Saga ${movie.saga}` : null].filter(Boolean).join(" · ");
+}
+
+/** Recien agregada: punto dorado de marquesina y la fecha; si no, "Destacada" */
+function renderFeatureKicker(movie) {
+  if (!featureKicker) return;
+  const [year, month, day] = String(movie.addedAt || "").split("-").map(Number);
+  if (!isNewItem(movie) || !month || !day) {
+    featureKicker.textContent = "Destacada";
+    return;
+  }
+  const dot = document.createElement("span");
+  dot.className = "marquee-dot";
+  dot.setAttribute("aria-hidden", "true");
+  featureKicker.replaceChildren(dot, `Agregada el ${day} de ${MONTHS[month - 1]}`);
+}
+
 async function renderFeature(movie) {
   if (!movie || !featureImage || !featureTitle || !featurePlay) return;
   featureTitle.textContent = movie.title;
-  featureDescription.textContent = movie.saga
-    ? `Una historia de ${movie.saga}. Disponible para reproducir ahora.`
-    : "Una historia para ver hoy. Disponible para reproducir ahora.";
+  renderFeatureKicker(movie);
+  const meta = featureMeta(movie);
+  if (meta && featureDescription) featureDescription.textContent = meta;
   featurePlay.href = buildMoviePlayerUrl(movie);
+
+  // index.html ya trae la imagen de esta pelicula (tools/sync-home-feature.mjs)
+  const code = String(movie.code || "");
+  if (featureImage.dataset.code === code) return;
+
+  // HTML desfasado (el flujo aun no corre): el poster entero, sin estirarlo
   const poster = movie.poster && movie.poster !== "..."
     ? movie.poster
     : await resolveMovieCardPoster(movie);
-  if (poster && featureImage) featureImage.src = poster;
+  if (!poster) return;
+  featureImage.removeAttribute("srcset");
+  featureImage.removeAttribute("sizes");
+  featureImage.src = poster;
+  featureImage.dataset.code = code;
+  featureSection?.classList.add("is-poster");
 }
 
 function applyPosterImage(node, posterUrl, gradient, resolvePoster = null) {

@@ -34,7 +34,7 @@ if (document.body?.dataset.page !== "aportes" && now - readTimestamp(DISMISSED_K
       <div class="donation-prompt-copy">
         <p class="donation-prompt-eyebrow">Apoya a Colevana</p>
         <h2>¿Te gusta la página?</h2>
-        <p>Si quieres, puedes apoyarnos con una donación voluntaria. ¡Gracias por estar aquí!</p>
+        <p>Si quieres, puedes apoyarnos con una donación voluntaria. Gracias por estar aquí.</p>
       </div>
     </div>
     <div class="donation-prompt-view donation-prompt-donor-view" role="status" aria-live="polite" aria-atomic="true" hidden>
@@ -43,7 +43,7 @@ if (document.body?.dataset.page !== "aportes" && now - readTimestamp(DISMISSED_K
         <p class="donation-prompt-eyebrow">Aporte reciente</p>
         <h2 class="donation-prompt-donor-name"></h2>
         <p class="donation-prompt-donor-amount"></p>
-        <p>¡Gracias por apoyar a Colevana!</p>
+        <p>Gracias por apoyar a Colevana.</p>
       </div>
     </div>
   `;

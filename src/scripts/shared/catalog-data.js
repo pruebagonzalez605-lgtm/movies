@@ -1,4 +1,4 @@
-import { MOVIES } from "../data/movies.js?v=20261207-1801";
+import { MOVIES } from "../data/movies.js?v=20261210-1420";
 import {
   GENRE_DEFINITIONS,
   GENRE_BY_ID,
@@ -15,7 +15,7 @@ let tmdbServicePromise = null;
 
 function loadTmdbService() {
   if (!tmdbServicePromise) {
-    tmdbServicePromise = import("../services/tmdb.js?v=20261207-1801")
+    tmdbServicePromise = import("../services/tmdb.js?v=20261210-1420")
       .catch((error) => {
         tmdbServicePromise = null;
         throw error;
@@ -26,7 +26,7 @@ function loadTmdbService() {
 
 function loadSeriesData() {
   if (!seriesDataPromise) {
-    seriesDataPromise = import("../data/series.js?v=20261207-1801")
+    seriesDataPromise = import("../data/series.js?v=20261210-1420")
       .then((module) => module.SERIES)
       .catch((error) => {
         seriesDataPromise = null;
