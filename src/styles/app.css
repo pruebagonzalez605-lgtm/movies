@@ -842,6 +842,41 @@ body.resume-open { overflow: hidden; }
 .suggestion-meta { align-items: center; gap: 10px; }
 .suggestion-text { font-size: 13px; color: var(--text); line-height: 1.45; white-space: pre-wrap; }
 .suggestion-empty { text-align: center; color: var(--text-dim); font-size: 12px; padding: 20px 0; }
+/* Panel del admin: cabecera, formulario de aportes y lista */
+.suggestion-admin-bar { flex-direction: column; align-items: stretch; gap: 16px; min-width: 0; }
+.suggestion-admin-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-donation-form { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid rgba(246,245,241,.08); color: var(--text); }
+.admin-donation-form h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.admin-donation-form p { margin: -8px 0 0; color: var(--text-dim); font-size: 13px; }
+.admin-donation-fields { display: grid; grid-template-columns: 2fr 1.3fr .9fr 1.3fr; gap: 12px; }
+.admin-donation-fields label { display: grid; min-width: 0; gap: 4px; color: var(--text-dim); font-size: 12px; font-weight: 500; }
+.admin-donation-fields input, .admin-donation-fields select { width: 100%; min-width: 0; min-height: 40px; padding: 0 12px; border: 1px solid rgba(246,245,241,.12); border-radius: 8px; background: #0e1116; color: var(--text); font: inherit; font-size: 14px; color-scheme: dark; }
+.admin-donation-fields input:focus-visible, .admin-donation-fields select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.admin-donation-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.admin-donation-status { color: var(--text-dim); font-size: 13px; }
+.admin-donation-list { display: grid; gap: 4px; }
+.admin-donation-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 40px; padding: 4px 0; border-top: 1px solid rgba(246,245,241,.06); color: var(--text); font-size: 13px; }
+.admin-donation-name { font-weight: 500; }
+.admin-donation-meta { flex: 1 1 auto; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.admin-donation-empty { margin: 0; color: var(--text-dim); font-size: 13px; }
+
+/* Respuestas */
+.suggestion-actions { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.suggestion-actions .suggestion-delete { margin-left: 0; }
+.suggestion-reply-btn, .suggestion-reply-cancel { padding: 4px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--text-dim); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; transition: color .16s cubic-bezier(0.22, 1, 0.36, 1), background-color .16s cubic-bezier(0.22, 1, 0.36, 1); }
+.suggestion-reply-btn:hover, .suggestion-reply-cancel:hover { color: var(--text); background: rgba(246,245,241,.06); }
+.suggestion-reply-btn:focus-visible, .suggestion-reply-cancel:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.suggestion-replies { display: grid; gap: 12px; margin-top: 12px; padding-left: 16px; border-left: 2px solid rgba(246,245,241,.1); }
+.suggestion-replies-count { color: var(--text-dim); font-size: 12px; }
+.suggestion-reply .suggestion-user { color: #d8c39c; }
+.suggestion-reply-form { display: grid; gap: 8px; margin-top: 12px; }
+.suggestion-reply-form[hidden] { display: none; }
+.suggestion-reply-form textarea { width: 100%; min-height: 64px; resize: vertical; padding: 12px; border: 1px solid rgba(246,245,241,.12); border-radius: 8px; background: #0e1116; color: var(--text); font: inherit; font-size: 13px; }
+.suggestion-reply-actions { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 760px) {
+  .admin-donation-fields { grid-template-columns: 1fr 1fr; }
+  .suggestion-admin-head { flex-direction: column; align-items: flex-start; }
+}
 .catalog-main,
 .player-page {
   width: min(1400px, 92vw);

@@ -153,3 +153,52 @@ test('only admins from ADMIN_USERS can delete suggestions, one or all', async ()
   assert.deepEqual(await me(admin), { username: 'TXC_Matheo', admin: true });
   assert.equal((await me(user)).admin, false);
 });
+
+test('replies need a session, are validated, rate limited and only admins delete them', async () => {
+  const token = await session('real_user');
+  const url = new URL(W + '/community/replies');
+  const ok = fakeDb();
+  const res = await handleCommunity(post('/community/replies', { suggestion_id: 3, message: '  Yo tambien la quiero  ', kick_username: 'victima' }, token), { ...env, DB: ok }, url);
+  assert.equal(res.status, 200);
+  assert.deepEqual(ok.writes[0].args, [3, 'real_user', 'Yo tambien la quiero']);
+  assert.equal((await handleCommunity(post('/community/replies', { suggestion_id: 3, message: 'x' }), { ...env, DB: ok }, url)).status, 401);
+  for (const bad of [{ suggestion_id: 'a', message: 'x' }, { suggestion_id: 3, message: ' ' }, { suggestion_id: 3, message: 'a'.repeat(501) }]) {
+    assert.equal((await handleCommunity(post('/community/replies', bad, token), { ...env, DB: ok }, url)).status, 400, JSON.stringify(bad));
+  }
+  const spam = await handleCommunity(post('/community/replies', { suggestion_id: 3, message: 'otra' }, token), { ...env, DB: fakeDb({ recent: { last_minute: 1, last_day: 1 } }) }, url);
+  assert.equal(spam.status, 429);
+
+  const e = { ...env, ADMIN_USERS: 'txc_matheo' };
+  const del = async (who) => {
+    const req = new Request(W + '/community/replies?id=5', { method: 'DELETE', headers: { Origin: 'https://colevana.com', Authorization: `Bearer ${await session(who)}` } });
+    const DB = fakeDb();
+    return { res: await handleCommunity(req, { ...e, DB }, new URL(req.url)), DB };
+  };
+  assert.equal((await del('real_user')).res.status, 403);
+  const admin = await del('txc_matheo');
+  assert.equal(admin.res.status, 200);
+  assert.deepEqual(admin.DB.writes[0], { sql: 'DELETE FROM suggestion_replies WHERE id = ?1', args: [5] });
+});
+
+test('only admins add or delete donations, with validated fields', async () => {
+  const e = { ...env, ADMIN_USERS: 'txc_matheo' };
+  const url = new URL(W + '/community/donations');
+  const admin = await session('txc_matheo');
+  const good = { name: '  Mondonguitou ', amount: '10000', date: '2026-12-10', currency: 'cop' };
+  const user = await handleCommunity(post('/community/donations', good, await session('normal_user')), { ...e, DB: fakeDb() }, url);
+  assert.equal(user.status, 403);
+  const DB = fakeDb();
+  const res = await handleCommunity(post('/community/donations', good, admin), { ...e, DB }, url);
+  assert.equal(res.status, 200);
+  assert.deepEqual(DB.writes[0].args, ['Mondonguitou', 10000, 'COP', '2026-12-10', 'txc_matheo']);
+  const later = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  for (const bad of [{ ...good, name: ' ' }, { ...good, amount: -5 }, { ...good, amount: 'mucho' }, { ...good, date: '2026-02-30' }, { ...good, date: later }, { ...good, currency: 'BTC' }]) {
+    assert.equal((await handleCommunity(post('/community/donations', bad, admin), { ...e, DB: fakeDb() }, url)).status, 400, JSON.stringify(bad));
+  }
+  const req = new Request(W + '/community/donations?id=2', { method: 'DELETE', headers: { Origin: 'https://colevana.com', Authorization: `Bearer ${admin}` } });
+  const delDb = fakeDb();
+  assert.equal((await handleCommunity(req, { ...e, DB: delDb }, new URL(req.url))).status, 200);
+  assert.deepEqual(delDb.writes[0], { sql: 'DELETE FROM donations WHERE id = ?1', args: [2] });
+  const list = await handleCommunity(new Request(W + '/community/donations'), { ...e, DB: fakeDb() }, url);
+  assert.equal(list.status, 200);
+});

@@ -1,4 +1,5 @@
-// Inicio de sesion con Kick, calificaciones y sugerencias.
+// Inicio de sesion con Kick, calificaciones, sugerencias con respuestas y
+// la tabla de aportes (donaciones) que llena el admin.
 //
 // Antes la web escribia directo en Supabase con la clave publica y un
 // kick_username que mandaba el propio navegador: cualquiera podia calificar
@@ -21,6 +22,12 @@ const CONTENT_KEY = /^(?:movie|series):[a-z0-9][a-z0-9:-]{0,199}$/;
 const SUGGESTION_MAX = 1000;
 const SUGGESTION_COOLDOWN_SECONDS = 60;
 const SUGGESTIONS_PER_DAY = 10;
+const REPLY_MAX = 500;
+const REPLY_COOLDOWN_SECONDS = 15;
+const REPLIES_PER_DAY = 40;
+const DONATION_NAME_MAX = 60;
+const DONATION_AMOUNT_MAX = 100_000_000;
+const DONATION_CURRENCIES = new Set(["COP", "USD", "EUR", "MXN"]);
 
 const encoder = new TextEncoder();
 
@@ -239,7 +246,17 @@ async function handleRatings(request, env) {
 async function handleSuggestions(request, env) {
   if (request.method === "GET") {
     const { results } = await env.DB.prepare("SELECT id, kick_username, message, created_at FROM suggestions ORDER BY created_at DESC LIMIT 200").all();
-    return json(request, env, 200, results || []);
+    const suggestions = (results || []).map((row) => ({ ...row, replies: [] }));
+    if (suggestions.length) {
+      // Respuestas de las sugerencias listadas, de la mas vieja a la mas nueva
+      const { results: replies } = await env.DB.prepare(`SELECT id, suggestion_id, kick_username, message, created_at
+          FROM suggestion_replies
+          WHERE suggestion_id IN (SELECT id FROM suggestions ORDER BY created_at DESC LIMIT 200)
+          ORDER BY created_at ASC LIMIT 3000`).all();
+      const byId = new Map(suggestions.map((row) => [row.id, row]));
+      for (const reply of replies || []) byId.get(reply.suggestion_id)?.replies.push(reply);
+    }
+    return json(request, env, 200, suggestions);
   }
   if (request.method === "DELETE") return deleteSuggestions(request, env);
   if (request.method !== "POST") return json(request, env, 405, "method_not_allowed");
@@ -260,6 +277,84 @@ async function handleSuggestions(request, env) {
     return json(request, env, 429, "too_many_suggestions");
   }
   await env.DB.prepare("INSERT INTO suggestions (kick_username, message) VALUES (?1, ?2)").bind(session.username, message).run();
+  return json(request, env, 200, { ok: true });
+}
+
+// POST   /community/replies  { suggestion_id, message }  -> responde (con sesion)
+// DELETE /community/replies?id=N                         -> borra (solo admin)
+async function handleReplies(request, env) {
+  const session = await requireSession(request, env);
+  if (!session) return json(request, env, 401, "login_required");
+  if (request.method === "DELETE") {
+    if (!isAdmin(session, env)) return json(request, env, 403, "admin_only");
+    const id = Number(new URL(request.url).searchParams.get("id"));
+    if (!Number.isSafeInteger(id) || id <= 0) return json(request, env, 400, "invalid_id");
+    const result = await env.DB.prepare("DELETE FROM suggestion_replies WHERE id = ?1").bind(id).run();
+    return json(request, env, 200, { ok: true, deleted: result?.meta?.changes ?? null });
+  }
+  if (request.method !== "POST") return json(request, env, 405, "method_not_allowed");
+  let body;
+  try { body = await readJson(request); } catch { return json(request, env, 400, "invalid_body"); }
+  const suggestionId = Number(body?.suggestion_id);
+  const message = typeof body?.message === "string" ? body.message.trim() : "";
+  if (!Number.isSafeInteger(suggestionId) || suggestionId <= 0) return json(request, env, 400, "invalid_suggestion");
+  if (!message || message.length > REPLY_MAX) return json(request, env, 400, "invalid_message");
+
+  const recent = await env.DB.prepare(`SELECT
+      SUM(created_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?2)) AS last_minute,
+      COUNT(*) AS last_day
+    FROM suggestion_replies WHERE kick_username = ?1 AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 day')`)
+    .bind(session.username, `-${REPLY_COOLDOWN_SECONDS} seconds`).first();
+  if (Number(recent?.last_minute) > 0 || Number(recent?.last_day) >= REPLIES_PER_DAY) {
+    return json(request, env, 429, "too_many_replies");
+  }
+  // Solo se inserta si la sugerencia todavia existe
+  const result = await env.DB.prepare(`INSERT INTO suggestion_replies (suggestion_id, kick_username, message)
+      SELECT id, ?2, ?3 FROM suggestions WHERE id = ?1`)
+    .bind(suggestionId, session.username, message).run();
+  if (result?.meta && result.meta.changes === 0) return json(request, env, 404, "suggestion_not_found");
+  return json(request, env, 200, { ok: true });
+}
+
+/** "2026-12-10" valido y no mas de un dia en el futuro (zonas horarias). */
+export function isValidDonationDate(value, now = Date.now()) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(`${value}T00:00:00Z`);
+  if (Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== value) return false;
+  return time <= now + 24 * 60 * 60 * 1000 && value >= "2020-01-01";
+}
+
+// GET    /community/donations                                   -> publico
+// POST   /community/donations { name, amount, date, currency }   -> solo admin
+// DELETE /community/donations?id=N                               -> solo admin
+async function handleDonations(request, env) {
+  if (request.method === "GET") {
+    const { results } = await env.DB.prepare(`SELECT id, name, amount, currency, donated_on AS date
+        FROM donations ORDER BY donated_on DESC, id DESC LIMIT 100`).all();
+    return json(request, env, 200, results || []);
+  }
+  const session = await requireSession(request, env);
+  if (!session) return json(request, env, 401, "login_required");
+  if (!isAdmin(session, env)) return json(request, env, 403, "admin_only");
+  if (request.method === "DELETE") {
+    const id = Number(new URL(request.url).searchParams.get("id"));
+    if (!Number.isSafeInteger(id) || id <= 0) return json(request, env, 400, "invalid_id");
+    const result = await env.DB.prepare("DELETE FROM donations WHERE id = ?1").bind(id).run();
+    return json(request, env, 200, { ok: true, deleted: result?.meta?.changes ?? null });
+  }
+  if (request.method !== "POST") return json(request, env, 405, "method_not_allowed");
+  let body;
+  try { body = await readJson(request); } catch { return json(request, env, 400, "invalid_body"); }
+  const name = typeof body?.name === "string" ? body.name.trim().replace(/\s+/g, " ") : "";
+  const amount = Number(body?.amount);
+  const currency = typeof body?.currency === "string" && body.currency ? body.currency.toUpperCase() : "COP";
+  const date = body?.date;
+  if (!name || name.length > DONATION_NAME_MAX) return json(request, env, 400, "invalid_name");
+  if (!Number.isFinite(amount) || amount <= 0 || amount > DONATION_AMOUNT_MAX) return json(request, env, 400, "invalid_amount");
+  if (!DONATION_CURRENCIES.has(currency)) return json(request, env, 400, "invalid_currency");
+  if (!isValidDonationDate(date)) return json(request, env, 400, "invalid_date");
+  await env.DB.prepare("INSERT INTO donations (name, amount, currency, donated_on, added_by) VALUES (?1, ?2, ?3, ?4, ?5)")
+    .bind(name, Math.round(amount * 100) / 100, currency, date, session.username).run();
   return json(request, env, 200, { ok: true });
 }
 
@@ -289,7 +384,13 @@ async function deleteSuggestions(request, env) {
 /** Devuelve la respuesta si la ruta es de esta parte, o null. */
 export async function handleCommunity(request, env, url, fetcher = fetch) {
   const { pathname } = url;
-  const isApi = pathname === "/community/ratings" || pathname === "/community/suggestions" || pathname === "/community/me";
+  const ROUTES = {
+    "/community/ratings": handleRatings,
+    "/community/suggestions": handleSuggestions,
+    "/community/replies": handleReplies,
+    "/community/donations": handleDonations,
+  };
+  const isApi = Object.hasOwn(ROUTES, pathname) || pathname === "/community/me";
   if (!isApi && pathname !== "/auth/kick/start" && pathname !== "/auth/kick/callback") return null;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: communityCors(request, env) });
   if (!env.SESSION_SECRET) return json(request, env, 503, "community_not_configured");
@@ -305,7 +406,7 @@ export async function handleCommunity(request, env, url, fetcher = fetch) {
       const session = await requireSession(request, env);
       return json(request, env, session ? 200 : 401, session ? { username: session.username, admin: isAdmin(session, env) } : "login_required");
     }
-    return pathname === "/community/ratings" ? await handleRatings(request, env) : await handleSuggestions(request, env);
+    return await ROUTES[pathname](request, env);
   } catch {
     return json(request, env, 500, "community_error");
   }

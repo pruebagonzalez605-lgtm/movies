@@ -1,4 +1,4 @@
-import { DONORS } from "../data/donors.js";
+import { loadDonors, formatDonationAmount } from "./donors-feed.js";
 
 const DISMISSED_KEY = "colevana:donation-prompt-dismissed-at";
 const DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -48,11 +48,6 @@ if (document.body?.dataset.page !== "aportes" && now - readTimestamp(DISMISSED_K
     </div>
   `;
 
-  const donorRecords = DONORS
-    .filter((donor) => donor && typeof donor.name === "string" && donor.name.trim()
-      && Number.isFinite(Number(donor.amount)) && Number(donor.amount) >= 0)
-    .slice()
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   const qrView = prompt.querySelector(".donation-prompt-qr-view");
   const donorView = prompt.querySelector(".donation-prompt-donor-view");
   const donorName = prompt.querySelector(".donation-prompt-donor-name");
@@ -60,18 +55,8 @@ if (document.body?.dataset.page !== "aportes" && now - readTimestamp(DISMISSED_K
   let rotationTimer = null;
 
   const showDonor = (donor) => {
-    let amount;
-    try {
-      amount = new Intl.NumberFormat("es-CO", {
-        style: "currency",
-        currency: donor.currency || "COP",
-        maximumFractionDigits: 2,
-      }).format(Number(donor.amount));
-    } catch {
-      amount = `${donor.currency || "COP"} ${Number(donor.amount).toLocaleString("es-CO")}`;
-    }
-    donorName.textContent = donor.name.trim();
-    donorAmount.textContent = amount;
+    donorName.textContent = donor.name;
+    donorAmount.textContent = formatDonationAmount(donor.amount, donor.currency);
     qrView.hidden = true;
     donorView.hidden = false;
     prompt.classList.add("is-donor-notification");
@@ -103,7 +88,9 @@ if (document.body?.dataset.page !== "aportes" && now - readTimestamp(DISMISSED_K
     }, TV_AUTO_HIDE_MS);
   }
 
-  if (donorRecords.length) {
+  // Los aportes llegan del Worker; la rotación empieza cuando estén listos.
+  loadDonors().then((donorRecords) => {
+    if (!donorRecords.length || !prompt.isConnected) return;
     let donorIndex = 0;
     let showingDonor = false;
     rotationTimer = window.setInterval(() => {
@@ -116,5 +103,5 @@ if (document.body?.dataset.page !== "aportes" && now - readTimestamp(DISMISSED_K
       }
       showingDonor = !showingDonor;
     }, ROTATE_MS);
-  }
+  });
 }

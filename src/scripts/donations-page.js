@@ -1,4 +1,4 @@
-import { DONORS } from "./data/donors.js";
+import { loadDonors, formatDonationAmount } from "./shared/donors-feed.js";
 
 const tableBody = document.getElementById("donorTableBody");
 const emptyState = document.getElementById("donorEmptyState");
@@ -13,18 +13,6 @@ function formatDate(value) {
   }).format(date);
 }
 
-function formatAmount(amount, currency = "COP") {
-  try {
-    return new Intl.NumberFormat("es-CO", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  } catch {
-    return `${currency} ${amount.toLocaleString("es-CO")}`;
-  }
-}
-
 function addCell(row, value, className = "") {
   const cell = document.createElement("td");
   if (className) cell.className = className;
@@ -32,12 +20,11 @@ function addCell(row, value, className = "") {
   row.appendChild(cell);
 }
 
-function renderDonors() {
+async function renderDonors() {
   if (!tableBody || !emptyState) return;
 
-  const recentDonors = DONORS
-    .filter((donor) => donor && typeof donor.name === "string" && donor.name.trim()
-      && Number.isFinite(Number(donor.amount)) && Number(donor.amount) >= 0)
+  const donors = await loadDonors({ fresh: true });
+  const recentDonors = donors
     .slice()
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 10)
@@ -53,7 +40,7 @@ function renderDonors() {
     addCell(row, String(index + 1), "donor-rank");
     addCell(row, donor.name.trim(), "donor-name");
     addCell(row, formatDate(donor.date), "donor-date");
-    addCell(row, formatAmount(Number(donor.amount), donor.currency || "COP"), "donor-amount");
+    addCell(row, formatDonationAmount(donor.amount, donor.currency), "donor-amount");
     tableBody.appendChild(row);
   });
 }
