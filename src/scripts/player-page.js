@@ -1,5 +1,5 @@
 import { resolveMediaUrl, MEDIA_CONFIG } from "./config/media.js";
-import { tmdbFindTvId } from "./services/tmdb.js";
+import { tmdbFindTvId, tmdbGetImdbId } from "./services/tmdb.js?v=20261212-0115";
 import {
   buildEpisodePlayerUrl,
   buildMoviePlayerUrl,
@@ -10,13 +10,13 @@ import {
   resolveMovieCardPoster,
   resolveSeriesCardPoster,
   slugify,
-} from "./shared/catalog-data.js?v=20261212-0037";
+} from "./shared/catalog-data.js?v=20261212-0115";
 import { getKickSession, initKickAuthUI, COMMUNITY_API, communityAuthHeaders } from "./shared/kick-auth-ui.js";
 import { isTvDevice, isNativeAppShell } from "./shared/device.js";
 import { remoteKey, seekVideo } from "./tv/media-controls.js";
 import { createControlsVisibility } from "./tv/controls-visibility.js";
 import { externalEmbedUrl, EXTERNAL_AD_NOTICE } from "./services/external-playback.js";
-import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, mergeProviderCandidates, getProviderSandbox } from "./services/external-providers.js?v=20261212-0037";
+import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, buildEmbed69Url, mergeProviderCandidates, getProviderSandbox } from "./services/external-providers.js?v=20261212-0115";
 
 const MIN_RESUME_SECONDS = 3;
 const END_PROGRESS_MARGIN_SECONDS = 15;
@@ -222,6 +222,11 @@ function dailymotionEmbedUrl(src) {
 function okruEmbedUrl(src) {
   const match = typeof src === "string" ? /^okru:([1-9]\d{5,20})$/.exec(src.trim()) : null;
   return match ? `https://ok.ru/videoembed/${match[1]}` : null;
+}
+
+function youtubeEmbedUrl(src) {
+  const match = typeof src === "string" ? /^youtube:([A-Za-z0-9_-]{11})$/.exec(src.trim()) : null;
+  return match ? `https://www.youtube-nocookie.com/embed/${match[1]}` : null;
 }
 
 function uqloadEmbedUrl(src) {
@@ -1200,11 +1205,13 @@ async function mountPlayer({ media, title, subtitle, poster, gradient, meta, bac
   const dailymotionUrl = dailymotionEmbedUrl(media?.src);
   const okruUrl = okruEmbedUrl(media?.src);
   const uqloadUrl = uqloadEmbedUrl(media?.src);
-  const platformUrl = dailymotionUrl || okruUrl || uqloadUrl;
+  // src "youtube:<id>": episodios subidos a YouTube, con su reproductor oficial.
+  const youtubeUrl = youtubeEmbedUrl(media?.src);
+  const platformUrl = dailymotionUrl || okruUrl || uqloadUrl || youtubeUrl;
   if (platformUrl) {
     const mounted = mountExternalCandidate(dom.mediaSlot, {
       url: platformUrl,
-      provider: { name: dailymotionUrl ? "Dailymotion" : okruUrl ? "OK.ru" : "uqload" },
+      provider: { name: dailymotionUrl ? "Dailymotion" : okruUrl ? "OK.ru" : uqloadUrl ? "uqload" : "YouTube" },
       iframeEligible: true,
     });
     if (mounted) loadRatingsFor(contentKey);
@@ -3039,10 +3046,38 @@ async function fetchCinehaxCandidates(embedInfo) {
   }
 }
 
+// embed69: el Worker confirma que tiene el título (el sitio no manda CORS)
+// y en qué idiomas. Solo se ofrece si hay audio latino o castellano; en el
+// orden de último recurso queda antes que VidSrc, que suele estar en inglés.
+async function fetchEmbed69Candidate(embedInfo) {
+  const proxyBase = (MEDIA_CONFIG?.proxyBaseUrl || "").replace(/\/+$/, "");
+  if (!proxyBase || !embedInfo?.tmdbId) return null;
+  try {
+    const imdbId = await tmdbGetImdbId(embedInfo.kind, embedInfo.tmdbId);
+    const url = buildEmbed69Url(embedInfo, imdbId);
+    if (!url) return null;
+    const id = url.slice("https://embed69.org/f/".length);
+    const response = await fetchSourceListing(`${proxyBase}/embed69-check?id=${encodeURIComponent(id)}`, 9000);
+    if (!response.ok) return null;
+    const data = await response.json();
+    const languages = Array.isArray(data?.languages) ? data.languages : [];
+    // embed69 marca el castellano como "ESP".
+    const lang = languages.includes("LAT") ? "LATINO"
+      : languages.includes("ESP") || languages.includes("CAST") ? "CASTELLANO" : "";
+    if (!data?.available || !lang) return null;
+    playerConsole("info", "[embed69] disponible:", languages.join(", "));
+    return { provider: { name: "Embed69", label: "Reproductor externo" }, url, iframeEligible: true, resolveClean: false, lang };
+  } catch (error) {
+    playerConsole("warn", "[embed69] no disponible", error);
+    return null;
+  }
+}
+
 async function fetchExternalCandidates(embedInfo) {
   const independentCandidates = buildProviderCandidates(embedInfo);
-  const cinehax = await fetchCinehaxCandidates(embedInfo);
+  const [cinehax, embed69] = await Promise.all([fetchCinehaxCandidates(embedInfo), fetchEmbed69Candidate(embedInfo)]);
   independentCandidates.unshift(...cinehax.embedCandidates);
+  if (embed69) independentCandidates.unshift(embed69);
   let movieDaysSearched = false;
   try {
     const targetUrl = buildExternalListingUrl(embedInfo);
@@ -3227,8 +3262,16 @@ async function tryHlsWishFallback(showMessage = true) {
       dom.status.style.color = "";
     }
 
+    // Si ya hay una fuente en español (embed69 u otra con audio latino o
+    // castellano), no se extrae VidSrc: suele estar en inglés y ganaría por
+    // montarse en el reproductor propio. Queda como iframe de último recurso.
+    let candidateOrigin = "";
+    try { candidateOrigin = new URL(candidate.url).origin; } catch (_) {}
+    const skipEnglishClean = TMDB_EMBED_PROVIDERS.some((provider) => provider.origin === candidateOrigin)
+      && embedCandidates.some((item) => item.iframeEligible && /LAT|CAST|ESPA|SPAN/.test(String(item.lang || "").toUpperCase()));
+    if (skipEnglishClean) playerConsole("info", "[player] hay fuente en español; se omite extraer", candidate.provider?.name);
     // eslint-disable-next-line no-await-in-loop
-    const resolved = candidate.resolveClean === false ? null : await resolveEmbedStream(candidate.url);
+    const resolved = candidate.resolveClean === false || skipEnglishClean ? null : await resolveEmbedStream(candidate.url);
     const cleanList = Array.isArray(resolved) ? resolved : (resolved ? [resolved] : []);
     const playbackList = cleanList;
     for (const cleanStream of playbackList) {

@@ -1333,6 +1333,63 @@ async function handleVideo(request, env, requestUrl) {
   });
 }
 
+// embed69.org: agregador con audio latino que se monta como iframe (usa
+// IDs de IMDb: tt1234567 o tt1234567-1x01). El sitio no manda CORS, así que
+// el Worker solo responde si tiene el título y en qué idiomas; los enlaces de
+// video vienen cifrados y no se tocan.
+const EMBED69_ID = /^tt\d{6,10}(?:-\d{1,3}x\d{2,4})?$/;
+
+export function parseEmbed69Languages(html) {
+  if (typeof html !== "string" || /<title>\s*404\b/i.test(html)) return [];
+  const found = [...html.matchAll(/"video_language"\s*:\s*"([A-Z]{2,5})"/g)].map((m) => m[1]);
+  return [...new Set(found)];
+}
+
+async function handleEmbed69Check(request, env, requestUrl, ctx) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request, env) });
+  if (request.method !== "GET") return jsonResponse(request, env, 405, "method_not_allowed");
+  const id = requestUrl.searchParams.get("id") || "";
+  if (!EMBED69_ID.test(id)) return jsonResponse(request, env, 400, "invalid_id");
+
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const cacheKey = cache ? new Request(`${requestUrl.origin}/embed69-check?id=${id}`, { method: "GET" }) : null;
+  if (cache) {
+    const cached = await cache.match(cacheKey);
+    if (cached) return withFreshCorsHeaders(cached, request, env);
+  }
+
+  let upstream;
+  let html = "";
+  try {
+    upstream = await fetchWithTimeout(`https://embed69.org/f/${id}`, {
+      method: "GET",
+      redirect: "follow",
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        Accept: "text/html,application/xhtml+xml",
+        "Accept-Language": "es-419,es;q=0.9",
+        Referer: "https://colevana.com/",
+      },
+    }, 6000);
+    if (upstream.status === 200) html = await upstream.text();
+  } catch {
+    return jsonResponse(request, env, 502, "embed69_unavailable");
+  }
+  if (upstream.status !== 200 && upstream.status !== 404) {
+    return jsonResponse(request, env, 502, "embed69_unavailable");
+  }
+  const languages = parseEmbed69Languages(html);
+  const response = jsonResponse(request, env, 200, { available: languages.length > 0, languages });
+  if (cache) {
+    const toCache = response.clone();
+    // Lo que existe casi no cambia; lo que falta se vuelve a consultar antes.
+    toCache.headers.set("Cache-Control", `public, max-age=${languages.length ? 21600 : 3600}`);
+    const put = cache.put(cacheKey, toCache);
+    if (ctx?.waitUntil) ctx.waitUntil(put); else await put.catch(() => {});
+  }
+  return response;
+}
+
 export async function handleRequest(request, env = {}, ctx) {
   const requestUrl = new URL(request.url);
 
@@ -1362,6 +1419,10 @@ export async function handleRequest(request, env = {}, ctx) {
 
   if (requestUrl.pathname === "/listing") {
     return handleListing(request, env, requestUrl, ctx);
+  }
+
+  if (requestUrl.pathname === "/embed69-check") {
+    return handleEmbed69Check(request, env, requestUrl, ctx);
   }
 
   if (requestUrl.pathname === "/moviedays-fallback") {

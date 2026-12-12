@@ -15,6 +15,9 @@ const DAILYMOTION_PLAYER = /^\/player\/[a-z0-9]{3,12}\.html$/i;
 // Reproductor oficial de ok.ru (src "okru:<id>" en series.js), mismo trato.
 const OKRU_PLAYER = /^\/videoembed\/[1-9]\d{5,20}$/;
 
+// Reproductor oficial de YouTube sin cookies (src "youtube:<id>"), mismo trato.
+const YOUTUBE_PLAYER = /^\/embed\/[A-Za-z0-9_-]{11}$/;
+
 // uqload (src "uqload:<código>"): con sandbox muestra un muro y no reproduce.
 // Decisión del dueño del sitio (dic. 2026): sin sandbox, como Vimeos, solo
 // en la ruta del reproductor; trae la publicidad de uqload.
@@ -36,6 +39,8 @@ export function getProviderSandbox(value) {
       && DAILYMOTION_PLAYER.test(url.pathname) && /^[a-z0-9]{5,12}$/i.test(url.searchParams.get("video") || "")) return null;
     if (url.origin === "https://ok.ru" && !url.username && !url.password && !url.search
       && OKRU_PLAYER.test(url.pathname)) return null;
+    if (url.origin === "https://www.youtube-nocookie.com" && !url.username && !url.password && !url.search
+      && YOUTUBE_PLAYER.test(url.pathname)) return null;
     if (url.origin === "https://uqload.vc" && !url.username && !url.password && !url.search
       && UQLOAD_PLAYER.test(url.pathname)) return null;
     if (url.protocol === "https:" && VIMEOS_HOSTS.includes(url.hostname) && !url.port && !url.username && !url.password
@@ -68,6 +73,19 @@ export function buildProviderCandidates(info) {
     // Resolver el stream del proveedor y montarlo en el reproductor propio.
     resolveClean: true,
   }));
+}
+
+// embed69 (audio latino, castellano o subtitulado) se busca por IMDb:
+// /f/tt1234567 para películas y /f/tt1234567-1x01 para episodios. Va con el
+// sandbox normal (sin ventanas emergentes); su página trae publicidad propia.
+export function buildEmbed69Url(info, imdbId) {
+  if (typeof imdbId !== "string" || !/^tt\d{6,10}$/.test(imdbId)) return null;
+  if (info?.kind === "movie") return `https://embed69.org/f/${imdbId}`;
+  const season = Number(info?.season);
+  const episode = Number(info?.episode);
+  if (info?.kind !== "episode" || !Number.isSafeInteger(season) || season < 0
+    || !Number.isSafeInteger(episode) || episode <= 0) return null;
+  return `https://embed69.org/f/${imdbId}-${season}x${String(episode).padStart(2, "0")}`;
 }
 
 export function mergeProviderCandidates(...groups) {

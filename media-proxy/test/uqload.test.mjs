@@ -21,3 +21,13 @@ test('only the uqload player route loads unsandboxed', () => {
     'http://uqload.vc/embed-sqrhd1ur7mz8.html',
   ]) assert.notEqual(getProviderSandbox(url), null, url);
 });
+
+test('only the youtube-nocookie embed route loads unsandboxed', () => {
+  assert.equal(getProviderSandbox('https://www.youtube-nocookie.com/embed/vRNoafBrfZ4'), null);
+  for (const url of [
+    'https://www.youtube-nocookie.com/embed/vRNoafBrfZ4?autoplay=1&list=x',
+    'https://www.youtube.com/embed/vRNoafBrfZ4',
+    'https://www.youtube-nocookie.com/watch?v=vRNoafBrfZ4',
+    'https://www.youtube-nocookie.com.evil.example/embed/vRNoafBrfZ4',
+  ]) assert.notEqual(getProviderSandbox(url), null, url);
+});

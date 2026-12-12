@@ -2914,4 +2914,16 @@ export const MOVIES = [
     poster: "https://image.tmdb.org/t/p/w500/h4fPiaxCmMyRCo2VD155GXonXXg.jpg",
     src: "",
   },
+  {
+    code: "243",
+    title: "Mi niñera es una vampira: La película",
+    addedAt: "2026-12-12",
+    genre: "comedia",
+    tmdbTitle: "My Babysitter's a Vampire",
+    tmdbId: 63700,
+    tmdbYear: 2010,
+    gradient: ["#2a0a14", "#c21a3a"],
+    poster: "https://image.tmdb.org/t/p/w500/giMrFIX4wyAY93oQ8jmARlwMqOH.jpg",
+    src: "youtube:8HgoIk9IEok",
+  },
 ];

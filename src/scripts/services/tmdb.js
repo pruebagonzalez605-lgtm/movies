@@ -95,6 +95,25 @@ export async function tmdbSearchTvPoster(title, year) {
   }
 }
 
+// ID de IMDb (tt…) de una película o serie de TMDB, para fuentes que se
+// buscan por IMDb (embed69). Se guarda en caché como las demás búsquedas.
+export async function tmdbGetImdbId(kind, tmdbId) {
+  const type = kind === "movie" ? "movie" : "tv";
+  const id = Number(tmdbId);
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  const cacheKey = `imdb_${type}_${id}`;
+  const cached = tmdbCacheGet(cacheKey);
+  if (cached !== undefined) return cached;
+  try {
+    const data = await fetchSearchJson(`https://api.themoviedb.org/3/${type}/${id}/external_ids?api_key=${TMDB_API_KEY}`);
+    const imdb = typeof data?.imdb_id === "string" && /^tt\d{6,10}$/.test(data.imdb_id) ? data.imdb_id : null;
+    tmdbCacheSet(cacheKey, imdb);
+    return imdb;
+  } catch {
+    return null;
+  }
+}
+
 export async function tmdbFindTvId(title, year) {
   const cacheKey = `tvid_${title}_${year || ""}`;
   const cached = tmdbCacheGet(cacheKey);
