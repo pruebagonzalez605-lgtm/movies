@@ -10,13 +10,13 @@ import {
   resolveMovieCardPoster,
   resolveSeriesCardPoster,
   slugify,
-} from "./shared/catalog-data.js?v=20261210-2314";
+} from "./shared/catalog-data.js?v=20261212-0037";
 import { getKickSession, initKickAuthUI, COMMUNITY_API, communityAuthHeaders } from "./shared/kick-auth-ui.js";
 import { isTvDevice, isNativeAppShell } from "./shared/device.js";
 import { remoteKey, seekVideo } from "./tv/media-controls.js";
 import { createControlsVisibility } from "./tv/controls-visibility.js";
 import { externalEmbedUrl, EXTERNAL_AD_NOTICE } from "./services/external-playback.js";
-import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, mergeProviderCandidates, getProviderSandbox } from "./services/external-providers.js?v=20261210-2314";
+import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, mergeProviderCandidates, getProviderSandbox } from "./services/external-providers.js?v=20261212-0037";
 
 const MIN_RESUME_SECONDS = 3;
 const END_PROGRESS_MARGIN_SECONDS = 15;
@@ -217,6 +217,16 @@ function dailymotionEmbedUrl(src) {
   // El embed clasico (/embed/video) y geo /player.html responden 403: Dailymotion
   // solo sirve su reproductor nuevo con un id de player, el mismo de su web.
   return match ? `https://geo.dailymotion.com/player/xtv3w.html?video=${match[1]}` : null;
+}
+
+function okruEmbedUrl(src) {
+  const match = typeof src === "string" ? /^okru:([1-9]\d{5,20})$/.exec(src.trim()) : null;
+  return match ? `https://ok.ru/videoembed/${match[1]}` : null;
+}
+
+function uqloadEmbedUrl(src) {
+  const match = typeof src === "string" ? /^uqload:([a-z0-9]{8,16})$/i.exec(src.trim()) : null;
+  return match ? `https://uqload.vc/embed-${match[1].toLowerCase()}.html` : null;
 }
 
 async function discoverMediaSources(media) {
@@ -1182,11 +1192,19 @@ async function mountPlayer({ media, title, subtitle, poster, gradient, meta, bac
   // src "dailymotion:<id>": capitulos que solo existen subidos a Dailymotion
   // (p. ej. Uzak Sehir en turco con subtitulos en español). Se usa su
   // reproductor oficial; el video no se puede bajar ni pasar por el Worker.
+  // src "okru:<id>": lo mismo con el reproductor oficial de ok.ru.
+  // src "uqload:<código>": capítulos que solo están en uqload. Su m3u8 vence
+  // a las 4 horas, queda atado a la IP del visitante y a Cloudflare uqload
+  // le entrega un video de publicidad, así que solo sirve su propio
+  // reproductor (sin sandbox: aislado muestra un muro; decisión del dueño).
   const dailymotionUrl = dailymotionEmbedUrl(media?.src);
-  if (dailymotionUrl) {
+  const okruUrl = okruEmbedUrl(media?.src);
+  const uqloadUrl = uqloadEmbedUrl(media?.src);
+  const platformUrl = dailymotionUrl || okruUrl || uqloadUrl;
+  if (platformUrl) {
     const mounted = mountExternalCandidate(dom.mediaSlot, {
-      url: dailymotionUrl,
-      provider: { name: "Dailymotion" },
+      url: platformUrl,
+      provider: { name: dailymotionUrl ? "Dailymotion" : okruUrl ? "OK.ru" : "uqload" },
       iframeEligible: true,
     });
     if (mounted) loadRatingsFor(contentKey);
@@ -2911,7 +2929,7 @@ const MOVIEDAYS_GENERIC_PROVIDER = {
   match: () => true,
 };
 
-function mapMovieDaysEmbedToCandidate(embedUrl) {
+function mapMovieDaysEmbedToCandidate(embedUrl, lang = "") {
   let url;
   try {
     url = new URL(embedUrl);
@@ -2925,7 +2943,17 @@ function mapMovieDaysEmbedToCandidate(embedUrl) {
     url: embedUrl,
     iframeEligible: true,
     resolveClean: Boolean(known),
+    // Idioma del audio que informa MovieDays: "LATINO", "CASTELLANO", "SUB"...
+    lang: typeof lang === "string" ? lang.trim().toUpperCase() : "",
   };
+}
+
+// 0 = español latino, 1 = castellano, 2 = otro idioma o desconocido.
+function spanishAudioRank(candidate) {
+  const lang = String(candidate?.lang || "").toUpperCase();
+  if (/LAT/.test(lang)) return 0;
+  if (/CAST|ESPA|SPAN/.test(lang)) return 1;
+  return 2;
 }
 
 function buildMovieDaysFallbackUrl(embedInfo) {
@@ -2970,12 +2998,14 @@ async function fetchMovieDaysCandidates(embedInfo) {
     if (!data?.success || !Array.isArray(data.embeds) || !data.embeds.length) return [];
     const candidates = mergeProviderCandidates(data.embeds
       .filter((item) => typeof item?.embed_url === "string")
-      .map((item) => mapMovieDaysEmbedToCandidate(item.embed_url))
-      .filter(Boolean));
+      .map((item) => mapMovieDaysEmbedToCandidate(item.embed_url, item.lang))
+      .filter(Boolean))
+      // Latino primero, luego castellano, al final el resto (orden estable)
+      .sort((a, b) => spanishAudioRank(a) - spanishAudioRank(b));
     playerConsole(
       "info",
       "[moviedays-fallback] candidatos:",
-      candidates.map((c) => ({ provider: c.provider.name, url: c.url })),
+      candidates.map((c) => ({ provider: c.provider.name, lang: c.lang, url: c.url })),
     );
     return candidates;
   } catch (e) {
@@ -3143,11 +3173,36 @@ async function tryHlsWishFallback(showMessage = true) {
         embedCandidates.push(...fresh);
         if (fresh.length) return tryNextCandidate();
       }
-      // Preferir el primer proveedor TMDB conocido (VidSrc, VidSrc SH...) en su
-      // orden; solo si no hay ninguno, el ultimo embed elegible de la lista.
+      // Último recurso: un iframe. Orden: audio en español latino, luego
+      // castellano (lo informa MovieDays); dentro del mismo idioma, primero
+      // el que carga sin sandbox (los aislados muestran avisos de bloqueador).
+      // VidSrc y los demás proveedores TMDB casi siempre están en inglés: van
+      // después. "Buscar otra fuente" pasa al siguiente de esta lista.
       const eligible = embedCandidates.filter((item) => item.iframeEligible && item.url);
-      const iframeCandidate = eligible.find((item) => getProviderSandbox(item.url) === null)
-        || eligible[eligible.length - 1];
+      const audioRank = (item) => {
+        const lang = String(item?.lang || "").toUpperCase();
+        if (/LAT/.test(lang)) return 0;
+        return /CAST|ESPA|SPAN/.test(lang) ? 1 : 2;
+      };
+      const sandboxRank = (item) => (getProviderSandbox(item.url) === null ? 0 : 1);
+      const iframeOrder = eligible
+        .map((item, index) => ({ item, index }))
+        .sort((a, b) => audioRank(a.item) - audioRank(b.item)
+          || sandboxRank(a.item) - sandboxRank(b.item)
+          || a.index - b.index)
+        .map(({ item }) => item);
+      const titleKey = String(state.currentProgressKey || "");
+      if (state.externalIframeKey !== titleKey || !Array.isArray(state.externalIframeTried)) {
+        state.externalIframeKey = titleKey;
+        state.externalIframeTried = [];
+      }
+      let iframeCandidate = iframeOrder.find((item) => !state.externalIframeTried.includes(item.url));
+      if (!iframeCandidate) {
+        // Ya se probaron todas: volver a empezar por la mejor
+        state.externalIframeTried = [];
+        iframeCandidate = iframeOrder[0];
+      }
+      if (iframeCandidate) state.externalIframeTried.push(iframeCandidate.url);
       if (iframeCandidate && mountExternalCandidate(container, iframeCandidate)) {
         playerConsole("info", "[external-player] usando iframe como último recurso:", iframeCandidate.provider?.name);
         return true;

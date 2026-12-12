@@ -91,7 +91,7 @@ function isCdnIpBlockedHost(hostname) {
 }
 
 const STREAM_AD_HINT =
-  /preroll|midroll|postroll|aviator|\bad\b|ads?[._/-]|advert|publicidad|promo|vast|ima|betwinner|anuncio/i;
+  /preroll|midroll|postroll|aviator|\bad\b|(?<![a-z])ads?[._/-]|advert|publicidad|promo|vast|ima|betwinner|anuncio/i;
 
 /**
  * Streams "señuelo" (honeypot) que algunos proveedores gratuitos dejan

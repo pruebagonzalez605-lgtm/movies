@@ -179,6 +179,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball Super: Beerus",
     tmdbYear: 2026,
     movieDaysType: "anime",
+    tmdbId: 312359,
     poster: "https://image.tmdb.org/t/p/w500/sGuCmIy8kEmx3FWZyMj654rF6g8.jpg",
     seasons: [
       {
@@ -198,6 +199,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball",
     tmdbYear: 1986,
     movieDaysType: "anime",
+    tmdbId: 12609,
     poster: "https://image.tmdb.org/t/p/w500/28eMOQ6BY1JP7FT1ERzkcfIGrYM.jpg",
     seasons: [
       {
@@ -231,6 +233,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball Z",
     tmdbYear: 1989,
     movieDaysType: "anime",
+    tmdbId: 12971,
     poster: "https://image.tmdb.org/t/p/w500/ogH4r9HsimigseBNLzHn4uVNOxh.jpg",
     seasons: [
       {
@@ -321,6 +324,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball Z Kai",
     tmdbYear: 2009,
     movieDaysType: "anime",
+    tmdbId: 61709,
     poster: "https://image.tmdb.org/t/p/w500/tBfw3Gw1T4jEmFVAgFZ1O5zdn34.jpg",
     seasons: [
       {
@@ -360,6 +364,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball GT",
     tmdbYear: 1996,
     movieDaysType: "anime",
+    tmdbId: 12697,
     poster: "https://image.tmdb.org/t/p/w500/pLYjbFYHOX1SrHs5BQsGlmv83lZ.jpg",
     seasons: [
       {
@@ -384,6 +389,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball Super",
     tmdbYear: 2015,
     movieDaysType: "anime",
+    tmdbId: 62715,
     poster: "https://image.tmdb.org/t/p/w500/ruLBbIX15HrECgLJ3uZPo6X3YCN.jpg",
     seasons: [
       {
@@ -415,6 +421,7 @@ export const SERIES = [
     tmdbShow: "Dragon Ball Daima",
     tmdbYear: 2024,
     movieDaysType: "anime",
+    tmdbId: 236994,
     poster: "https://image.tmdb.org/t/p/w500/brd9Bp1MlH8oK2nzR6VV9imY46k.jpg",
     seasons: [
       {
@@ -433,6 +440,7 @@ export const SERIES = [
     gradient: ["#3d0d0d", "#1a0f0f"],
     tmdbShow: "Dexter",
     tmdbYear: 2006,
+    tmdbId: 1405,
     poster: "https://image.tmdb.org/t/p/w500/aOu61W72LN0Nf4GeqwWB1PmQmMI.jpg",
     seasons: [
       {
@@ -534,6 +542,7 @@ export const SERIES = [
     gradient: ["#1a0d08", "#5c3a1e"],
     tmdbShow: "From",
     tmdbYear: 2022,
+    tmdbId: 124364,
     poster: "https://image.tmdb.org/t/p/w500/7pHMZ6EsZfs2qZu0Lv2UGtTo5MU.jpg",
     seasons: [
       { season: 1, srcs: ["https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X1.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X2.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X3.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X4.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X5.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X6.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X7.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X8.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X9.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.18/FRM1X10.mp4"] },
@@ -548,6 +557,7 @@ export const SERIES = [
     gradient: ["#1a0808", "#5c0d0d"],
     tmdbShow: "American Horror Story",
     tmdbYear: 2011,
+    tmdbId: 1413,
     poster: "https://image.tmdb.org/t/p/w500/yCkPLQ10qKIUgRBXmQVVMF1h96d.jpg",
     seasons: [
       { season: 1, srcs: ["https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X1.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X2.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X3.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X4.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X5.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X6.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X7.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X8.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X9.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X10.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X11.mp4", "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.22/AHS1X12.mp4"] },
@@ -571,6 +581,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Regular Show: The Lost Tapes",
     tmdbYear: 2026,
+    tmdbId: 256695,
     poster: "https://image.tmdb.org/t/p/w500/fQX1grWHT7W603p2GRQCUGaPs3J.jpg",
     seasons: [
       {
@@ -595,6 +606,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "IT: Welcome to Derry",
     tmdbYear: 2025,
+    tmdbId: 200875,
     poster: "https://image.tmdb.org/t/p/w500/2titW404dPYOzK5NElQoAJ2ivK5.jpg",
     seasons: [
       {
@@ -618,6 +630,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Rick and Morty",
     tmdbYear: 2013,
+    tmdbId: 60625,
     poster: "https://image.tmdb.org/t/p/w500/arSWOHGl9uQvhDrWjgyl3aaypca.jpg",
     seasons: [
       {
@@ -764,6 +777,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Dark",
     tmdbYear: 2017,
+    tmdbId: 70523,
     poster: "https://image.tmdb.org/t/p/w500/gw8ZlIXEg6SIx3FgMEQqmBkPYKV.jpg",
     seasons: [
       {
@@ -815,6 +829,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "The Polygamist",
     tmdbYear: 2026,
+    tmdbId: 322430,
     poster: "https://image.tmdb.org/t/p/w500/2vuwqi1lb5TB2cpi7VuVCm2tTSZ.jpg",
     seasons: [
       {
@@ -852,6 +867,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Beauty in Black",
     tmdbYear: 2024,
+    tmdbId: 246246,
     poster: "https://image.tmdb.org/t/p/w500/i98Jl46WBpK7ymttNOakowtNuFF.jpg",
     seasons: [
       {
@@ -917,6 +933,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Breaking Bad",
     tmdbYear: 2008,
+    tmdbId: 1396,
     poster: "https://image.tmdb.org/t/p/w500/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
     seasons: [
       {
@@ -1010,6 +1027,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "I Will Find You",
     tmdbYear: 2026,
+    tmdbId: 278178,
     poster: "https://image.tmdb.org/t/p/w500/kfdFCPn5FuImr8a3TFlCC8cqHUI.jpg",
     seasons: [
       {
@@ -1033,6 +1051,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Peaky Blinders",
     tmdbYear: 2013,
+    tmdbId: 60574,
     poster: "https://image.tmdb.org/t/p/w500/zUqNyXRfYkFAFXsqJJjKMZpjYus.jpg",
     seasons: [
       {
@@ -1109,6 +1128,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Silo",
     tmdbYear: 2023,
+    tmdbId: 125988,
     poster: "https://image.tmdb.org/t/p/w500/s4yRu8IRcMLbfoUsO4q9Yuci4F0.jpg",
     seasons: [
       {
@@ -1159,46 +1179,12 @@ export const SERIES = [
     ]
   },
   {
-    title: "Cien años de soledad",
-    genre: "crimen",
-    gradient: ["#1a3a1a", "#0f2a0f"],
-    tmdbShow: "Cien años de soledad",
-    tmdbYear: 2024,
-    poster: "https://image.tmdb.org/t/p/w500/3VRa9ZM0wq2vhdMGZ1Z3UpZDkXm.jpg",
-    seasons: [
-      {
-        season: 1,
-        srcs: [
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS1x1.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS1x2.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS1x3.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS1x4.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS1x5.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS1x6.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS1x7.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS1x8.mp4",
-        ]
-      },
-      {
-        season: 2,
-        srcs: [
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS2x1.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS2x2.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS2x3.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS2x4.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS2x5.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS2x6.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.20/CAS2x7.mp4"
-        ]
-      }
-    ]
-  },
-  {
     title: "Primal",
     genre: "animacion",
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Primal",
     tmdbYear: 2019,
+    tmdbId: 89456,
     poster: "https://image.tmdb.org/t/p/w500/evxTYlsABHvKkLBtwYqlW3HYnHw.jpg",
     seasons: [
       {
@@ -1254,6 +1240,7 @@ export const SERIES = [
     genre: "Animacion",
     tmdbShow: "Inside Job",
     tmdbYear: 2021,
+    tmdbId: 97727,
     poster: "https://image.tmdb.org/t/p/w500/qqgile6iKxMejnC7W5LuTh4Rhit.jpg",
     seasons: [
       {
@@ -1403,6 +1390,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Good American Family",
     tmdbYear: 2025,
+    tmdbId: 207411,
     poster: "https://image.tmdb.org/t/p/w500/jN4x0pgxKD0cWayIfySPhsopXIp.jpg",
     seasons: [
       {
@@ -1427,6 +1415,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Gravity Falls",
     tmdbYear: 2012,
+    tmdbId: 40075,
     poster: "https://image.tmdb.org/t/p/w500/gX9NP6pWG47oAkq723TfxtkG4Pr.jpg",
     seasons: [
       {
@@ -1491,6 +1480,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Game of Thrones",
     tmdbYear: 2011,
+    tmdbId: 1399,
     poster: "https://image.tmdb.org/t/p/w500/3hDtRuwTfQQYRst3kjhvp4Cogjw.jpg",
     seasons: [
       {
@@ -1615,6 +1605,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Monster",
     tmdbYear: 2026,
+    tmdbId: 299939,
     poster: "https://image.tmdb.org/t/p/w500/v66pL1ryECiTML3tjiKGxFVJQ91.jpg",
     seasons: [
       {
@@ -1638,6 +1629,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "Mr. Robot",
     tmdbYear: 2015,
+    tmdbId: 62560,
     poster: "https://image.tmdb.org/t/p/w500/kv1nRqgebSsREnd7vdC2pSGjpLo.jpg",
     seasons: [
       {
@@ -1708,34 +1700,6 @@ export const SERIES = [
       },
     ]
   },
-    {
-    title: "Medusa",
-    addedAt: "2026-10-01",
-    genre: "Drama",
-    gradient: ["#1a3a1a", "#0f2a0f"],
-    tmdbShow: "Medusa",
-    tmdbYear: 2025,
-    poster: "https://image.tmdb.org/t/p/w500/mFsjwJdNBKDRYLqPdBFaoVCKXLq.jpg",
-    seasons: [
-      {
-        season: 1,
-        srcs: [
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.38/M1X1.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.38/M1X2.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.38/M1X3.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.38/M1X4.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.38/M1X5.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.38/M1X6.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.38/M1X7.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.38/M1X8.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.38/M1X9.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.38/M1X10.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.38/M1X11.mp4",
-          "https://github.com/pruebagonzalez605-lgtm/movies/releases/download/1.38/M1X12.mp4",
-        ]
-      },
-    ]
-  },
       {
     title: "Eventos Desafortunados",
     addedAt: "2026-10-05",
@@ -1743,6 +1707,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "A Series of Unfortunate Events",
     tmdbYear: 2017,
+    tmdbId: 65294,
     poster: "https://image.tmdb.org/t/p/w500/i45WIexRV6vvMVG2c8vzvbKe6AV.jpg",
     seasons: [
       {
@@ -1991,6 +1956,7 @@ export const SERIES = [
     gradient: ["#1a3a1a", "#0f2a0f"],
     tmdbShow: "The Night Agent",
     tmdbYear: 2023,
+    tmdbId: 129552,
     poster: "https://image.tmdb.org/t/p/w500/gIzqJ74h9AK82eId2dE91muZdwk.jpg",
     seasons: [
       {
@@ -2123,19 +2089,6 @@ export const SERIES = [
     ],
   },
   {
-    title: "Palacio",
-    addedAt: "2026-11-12",
-    genre: "drama",
-    gradient: ["#1b1725", "#58434f"],
-    tmdbShow: "Palacio",
-    tmdbId: 297491,
-    tmdbYear: 2026,
-    poster: "https://image.tmdb.org/t/p/w500/w7r5J4JPA0xku3ubCTXlDbuyoFs.jpg",
-    seasons: [
-      { season: 1, srcs: Array(8).fill("") },
-    ],
-  },
-  {
     title: "El cuerpo",
     addedAt: "2026-11-14",
     genre: "misterio",
@@ -2249,21 +2202,6 @@ export const SERIES = [
     ],
   },
   {
-    title: "El patrón del mal",
-    addedAt: "2026-11-27",
-    genre: "crimen",
-    gradient: ["#1a1613", "#6e5236"],
-    tmdbShow: "Pablo Escobar: El Patrón del Mal",
-    tmdbId: 43348,
-    tmdbYear: 2012,
-    poster: "https://image.tmdb.org/t/p/w500/jZqm7HFuxfH9P0LFjQZ8nzrCUHP.jpg",
-    seasons: [
-      // TMDB cuenta la version colombiana (113 cap.); las fuentes en latino
-      // tienen la version internacional, de 74 capitulos mas largos.
-      { season: 1, srcs: Array(74).fill("") },
-    ],
-  },
-  {
     title: "Si los deseos mataran",
     addedAt: "2026-11-28",
     genre: "misterio",
@@ -2292,6 +2230,329 @@ export const SERIES = [
       // La temporada 4 sigue en emision (10 capitulos, uno por semana):
       // solo se listan los ya estrenados. Ir subiendo el numero.
       { season: 4, srcs: Array(3).fill("") },
+    ],
+  },
+  {
+    title: "Death Note",
+    addedAt: "2026-12-11",
+    genre: "animacion",
+    gradient: ["#0e0e12", "#5a1a1e"],
+    tmdbShow: "Death Note",
+    tmdbId: 13916,
+    tmdbYear: 2006,
+    movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/cFirFPdzle2QYyjFlLVwWUP5YAo.jpg",
+    seasons: [
+      { season: 1, srcs: Array(37).fill("") },
+    ],
+  },
+  {
+    title: "Aprendiendo a vivir",
+    addedAt: "2026-12-11",
+    genre: "comedia",
+    gradient: ["#1a2a3a", "#5a8ab0"],
+    tmdbShow: "Boy Meets World",
+    tmdbId: 1777,
+    tmdbYear: 1993,
+    poster: "https://image.tmdb.org/t/p/w500/wz4mIYB69tAibwaQrA9CrdhAkqP.jpg",
+    seasons: [
+      { season: 1, srcs: Array(22).fill("") },
+      { season: 2, srcs: Array(23).fill("") },
+      { season: 3, srcs: Array(22).fill("") },
+      { season: 4, srcs: Array(22).fill("") },
+      { season: 5, srcs: Array(24).fill("") },
+      { season: 6, srcs: Array(22).fill("") },
+      { season: 7, srcs: Array(23).fill("") },
+    ],
+  },
+  {
+    title: "Euphoria",
+    addedAt: "2026-12-11",
+    genre: "drama",
+    gradient: ["#1a1030", "#6a3a8a"],
+    tmdbShow: "Euphoria",
+    tmdbId: 85552,
+    tmdbYear: 2019,
+    poster: "https://image.tmdb.org/t/p/w500/6Sdm5XwdCnspdEF8fTFx6UJrl7o.jpg",
+    seasons: [
+      { season: 1, srcs: Array(8).fill("") },
+      { season: 2, srcs: Array(8).fill("") },
+      { season: 3, srcs: Array(8).fill("") },
+    ],
+  },
+  {
+    title: "The Boys",
+    addedAt: "2026-12-11",
+    genre: "accion",
+    gradient: ["#1a1a24", "#7a1a1a"],
+    tmdbShow: "The Boys",
+    tmdbId: 76479,
+    tmdbYear: 2019,
+    poster: "https://image.tmdb.org/t/p/w500/lTb6v3ZRanWLWoOpofXrBHNo9s1.jpg",
+    seasons: [
+      { season: 1, srcs: Array(8).fill("") },
+      { season: 2, srcs: Array(8).fill("") },
+      { season: 3, srcs: Array(8).fill("") },
+      { season: 4, srcs: Array(8).fill("") },
+      { season: 5, srcs: Array(8).fill("") },
+    ],
+  },
+  {
+    title: "Estamos muertos",
+    addedAt: "2026-12-11",
+    genre: "terror",
+    gradient: ["#141a14", "#5a6a3a"],
+    tmdbShow: "All of Us Are Dead",
+    tmdbId: 99966,
+    tmdbYear: 2022,
+    poster: "https://image.tmdb.org/t/p/w500/8jClvC5U756Uhd8zDYek50ihO49.jpg",
+    seasons: [
+      { season: 1, srcs: Array(12).fill("") },
+    ],
+  },
+  {
+    title: "Demon Slayer: Kimetsu no Yaiba",
+    addedAt: "2026-12-11",
+    genre: "animacion",
+    gradient: ["#10161a", "#2a6a5a"],
+    tmdbShow: "Demon Slayer: Kimetsu no Yaiba",
+    tmdbId: 85937,
+    tmdbYear: 2019,
+    movieDaysType: "anime",
+    poster: "https://image.tmdb.org/t/p/w500/inXU5hvbDbitrYOgLrq2QjYqiJD.jpg",
+    // Temporadas como en TMDB: 1 Tanjiro, 2 Tren Infinito, 3 Distrito Rojo,
+    // 4 Villa de los herreros, 5 Entrenamiento de los Pilares
+    seasons: [
+      { season: 1, srcs: Array(26).fill("") },
+      { season: 2, srcs: Array(7).fill("") },
+      { season: 3, srcs: Array(11).fill("") },
+      { season: 4, srcs: Array(11).fill("") },
+      { season: 5, srcs: Array(8).fill("") },
+    ],
+  },
+  {
+    title: "Vincenzo",
+    addedAt: "2026-12-11",
+    genre: "drama",
+    gradient: ["#12161e", "#4a5a7a"],
+    tmdbShow: "Vincenzo",
+    tmdbId: 117376,
+    tmdbYear: 2021,
+    poster: "https://image.tmdb.org/t/p/w500/fT7C1pt8eosHqATOGb8MnWQ5zHG.jpg",
+    seasons: [
+      { season: 1, srcs: Array(20).fill("") },
+    ],
+  },
+  {
+    title: "Alice in Borderland",
+    addedAt: "2026-12-11",
+    genre: "thriller",
+    gradient: ["#12161a", "#5a6a4a"],
+    tmdbShow: "Alice in Borderland",
+    tmdbId: 110316,
+    tmdbYear: 2020,
+    poster: "https://image.tmdb.org/t/p/w500/xcOnCOpwe86Deau7P1VQNe0X6cg.jpg",
+    seasons: [
+      { season: 1, srcs: Array(8).fill("") },
+      { season: 2, srcs: Array(8).fill("") },
+      { season: 3, srcs: Array(6).fill("") },
+    ],
+  },
+  {
+    title: "Black Mirror",
+    addedAt: "2026-12-11",
+    genre: "ciencia-ficcion",
+    gradient: ["#0e0e10", "#4a4a52"],
+    tmdbShow: "Black Mirror",
+    tmdbId: 42009,
+    tmdbYear: 2011,
+    poster: "https://image.tmdb.org/t/p/w500/pY80haDeUJLHjWLW7edqWaQ2UfW.jpg",
+    seasons: [
+      { season: 1, srcs: Array(3).fill("") },
+      { season: 2, srcs: Array(4).fill("") },
+      { season: 3, srcs: Array(6).fill("") },
+      { season: 4, srcs: Array(6).fill("") },
+      { season: 5, srcs: Array(3).fill("") },
+      { season: 6, srcs: Array(5).fill("") },
+      { season: 7, srcs: Array(6).fill("") },
+    ],
+  },
+  {
+    title: "The Office",
+    addedAt: "2026-12-11",
+    genre: "comedia",
+    gradient: ["#1a1e24", "#6a7a8a"],
+    tmdbShow: "The Office",
+    tmdbId: 2316,
+    tmdbYear: 2005,
+    poster: "https://image.tmdb.org/t/p/w500/mZMmfkTDiXgdKADBykhEFDp940V.jpg",
+    seasons: [
+      { season: 1, srcs: Array(6).fill("") },
+      { season: 2, srcs: Array(22).fill("") },
+      { season: 3, srcs: Array(23).fill("") },
+      { season: 4, srcs: Array(14).fill("") },
+      { season: 5, srcs: Array(26).fill("") },
+      { season: 6, srcs: Array(24).fill("") },
+      { season: 7, srcs: Array(24).fill("") },
+      { season: 8, srcs: Array(24).fill("") },
+      { season: 9, srcs: Array(23).fill("") },
+    ],
+  },
+  {
+    title: "The Big Bang Theory",
+    addedAt: "2026-12-11",
+    genre: "comedia",
+    gradient: ["#1a1a2a", "#8a3a2a"],
+    tmdbShow: "The Big Bang Theory",
+    tmdbId: 1418,
+    tmdbYear: 2007,
+    poster: "https://image.tmdb.org/t/p/w500/2bDQWCvFxRGhdvThTJvVxueEoLl.jpg",
+    seasons: [
+      { season: 1, srcs: Array(17).fill("") },
+      { season: 2, srcs: Array(23).fill("") },
+      { season: 3, srcs: Array(23).fill("") },
+      { season: 4, srcs: Array(24).fill("") },
+      { season: 5, srcs: Array(24).fill("") },
+      { season: 6, srcs: Array(24).fill("") },
+      { season: 7, srcs: Array(24).fill("") },
+      { season: 8, srcs: Array(24).fill("") },
+      { season: 9, srcs: Array(24).fill("") },
+      { season: 10, srcs: Array(24).fill("") },
+      { season: 11, srcs: Array(24).fill("") },
+      { season: 12, srcs: Array(24).fill("") },
+    ],
+  },
+  {
+    title: "La casa de papel",
+    addedAt: "2026-12-11",
+    genre: "accion",
+    gradient: ["#1a0a0a", "#9a1a1a"],
+    tmdbShow: "La casa de papel",
+    tmdbId: 71446,
+    tmdbYear: 2017,
+    poster: "https://image.tmdb.org/t/p/w500/6ONvmUF3EX5GeIOMRcY9nfaGXyo.jpg",
+    seasons: [
+      { season: 1, srcs: Array(15).fill("") },
+      { season: 2, srcs: Array(16).fill("") },
+      { season: 3, srcs: Array(10).fill("") },
+    ],
+  },
+  {
+    title: "Dos hombres y medio",
+    addedAt: "2026-12-11",
+    genre: "comedia",
+    gradient: ["#1a1a1a", "#7a7a7a"],
+    tmdbShow: "Two and a Half Men",
+    tmdbId: 2691,
+    tmdbYear: 2003,
+    poster: "https://image.tmdb.org/t/p/w500/sBR2LYNbgtnA76fbIO2AuX8duXD.jpg",
+    seasons: [
+      { season: 1, srcs: Array(24).fill("") },
+      { season: 2, srcs: Array(24).fill("") },
+      { season: 3, srcs: Array(24).fill("") },
+      { season: 4, srcs: Array(24).fill("") },
+      { season: 5, srcs: Array(19).fill("") },
+      { season: 6, srcs: Array(24).fill("") },
+      { season: 7, srcs: Array(22).fill("") },
+      { season: 8, srcs: Array(16).fill("") },
+      { season: 9, srcs: Array(24).fill("") },
+      { season: 10, srcs: Array(23).fill("") },
+      { season: 11, srcs: Array(22).fill("") },
+      { season: 12, srcs: Array(16).fill("") },
+    ],
+  },
+  {
+    title: "Berlín",
+    addedAt: "2026-12-11",
+    genre: "accion",
+    gradient: ["#1a0a0a", "#9a2a1a"],
+    tmdbShow: "Berlín",
+    tmdbId: 146176,
+    tmdbYear: 2023,
+    poster: "https://image.tmdb.org/t/p/w500/oFTv9kayoU1xECGct7DgwTZ6Ymy.jpg",
+    seasons: [
+      { season: 1, srcs: Array(8).fill("") },
+    ],
+  },
+  {
+    title: "Diomedes, el Cacique de La Junta",
+    addedAt: "2026-12-11",
+    genre: "drama",
+    gradient: ["#2a0e0a", "#9a3a1a"],
+    tmdbShow: "Diomedes, el Cacique de La Junta",
+    tmdbId: 66398,
+    tmdbYear: 2015,
+    poster: "https://image.tmdb.org/t/p/w500/dloUU6Qy5yDVIBd6EUhatBCiRsL.jpg",
+    seasons: [
+      // "uqload:<código>": cada capítulo sale de uqload (lo resuelve el Worker).
+      {
+        season: 1,
+        // Capítulos 1 a 195 como los publica elnovelerovariadito.com
+        srcs: [
+          "uqload:sqrhd1ur7mz8", "uqload:5hs6vujch961", "uqload:tyhdtx42hivh", "uqload:fh3ge5c5d60c",
+          "uqload:kmtemrknlkqf", "uqload:1as32bxz0m4t", "uqload:awstqucf5rvh", "uqload:7p3efhww7wn1",
+          "uqload:ta1zk5k55ta2", "uqload:cmca6sgi05z7", "uqload:cmca6sgi05z7", "uqload:l0wy9y9m78yb",
+          "uqload:kuk5qtonzdo1", "uqload:lal6g50pf9v9", "uqload:cozboxklom0e", "uqload:4nruemhkr4ki",
+          "uqload:tv31pgn9h3w0", "uqload:305u3yxh8aoe", "uqload:k1vv3lb2tmih", "uqload:58ifqk9pqu7a",
+          "uqload:95z7jkwipkhi", "uqload:baa0se4wsh57", "uqload:a7008rbkapvq", "uqload:5m53yb2gwtih",
+          "uqload:gmcce371hiyo", "uqload:6pd40g4m2fwi", "uqload:6pd40g4m2fwi", "uqload:j9mbc94ehpqo",
+          "uqload:tx3bvn7xv7ud", "uqload:n26elbkl7g5o", "uqload:62jqexop42ge", "uqload:hhnlmnne4746",
+          "uqload:r3xgmb7ehld8", "uqload:0kc99fpte9ag", "uqload:hju6mhhhbjwb", "uqload:7fwbssqa8rxh",
+          "uqload:jdd2vcsred40", "uqload:blrw3clrgz17", "uqload:v6sw1ldfc9nr", "uqload:j8xt99k081c6",
+          "uqload:1l1vwe3yrjuf", "uqload:4z7h72ylvf0i", "uqload:rpupybi3e199", "uqload:sddaoedviwy1",
+          "uqload:5ypj7aq8nyqo", "uqload:rdx8mlaivqi3", "uqload:z2gtxnwtud2j", "uqload:brbdpkse7dg9",
+          "uqload:k2kdovx9l3n1", "uqload:0pyt6v2d2aqi", "uqload:jct4e21nqtsw", "uqload:c09spcsa434s",
+          "uqload:88oxrhe2ca86", "uqload:88c924vtxhij", "uqload:px0rpiq4ttux", "uqload:lz4k4fdk9dz7",
+          "uqload:namqh9tkxa4p", "uqload:va11vgsth5rc", "uqload:ctk1z163n38d", "uqload:godht11tbocy",
+          "uqload:fo9nllpj3rwb", "uqload:ttuhq5yqbc0w", "uqload:iaxnn0rhavw6", "uqload:opxgxwuh2dh5",
+          "uqload:ytqm5o1q4p2d", "uqload:9oz67em585zw", "uqload:joob625zdgc1", "uqload:szyujjuhoq9s",
+          "uqload:v5dp42kvduqo", "uqload:dvmopdocchle", "uqload:zly75539q4tf", "uqload:zh4zwgkxrf3c",
+          "uqload:rwh03q00wv8f", "uqload:7i5zxxm0r185", "uqload:p45wly6jpoch", "uqload:7nlvgsiuuatc",
+          "uqload:4s3i9a7fp9to", "uqload:hounhftfp5hd", "uqload:1atjzaro0bp9", "uqload:qltkkmnhinds",
+          "uqload:tn8gffgu0rml", "uqload:m4iqghzruq2c", "uqload:dr87ue7zauxz", "uqload:v2dlgfddr696",
+          "uqload:9cztdkny3r22", "uqload:jltcofwjm7od", "uqload:77qwxjhoxlrf", "uqload:vhej8clsqgve",
+          "uqload:hwkysfpl1vpp", "uqload:ukh5rdcqxh9o", "uqload:z6qefa304xy2", "uqload:5pd1htv5auzx",
+          "uqload:aecjfpmoal1i", "uqload:5buc2ggynbou", "uqload:edwl7krguqgk", "uqload:jlgteqy74syw",
+          "uqload:s3n1ksquqwwo", "uqload:br1zev8xdn4q", "uqload:tvksief459tn", "uqload:j5r33pzpeecd",
+          "uqload:mc1mw8q8w5qu", "uqload:nkia3smeiaq8", "uqload:bopkgwf4l7dh", "uqload:hw5dt65k9x5r",
+          "uqload:pmb7aa11bm26", "uqload:vjzug70i1a0a", "uqload:mdslgqk9j90u", "uqload:hoeg3adgo6yh",
+          "uqload:sbegjbvcvs9h", "uqload:2elh0v22v4u1", "uqload:9wweh1agt5mj", "uqload:ns6ly3vqrhnn",
+          "uqload:iruxen3h05f1", "uqload:v3wy09w9ddbv", "uqload:9dornnt4rgkb", "uqload:la25mhnsml7l",
+          "uqload:woys93ci9iu3", "uqload:tmf1sl2ifyoa", "uqload:u0pvmdlzeufw", "uqload:xwg6b93nyg58",
+          "uqload:1iz2a4zwfa10", "uqload:ofhi43hpgdd0", "uqload:eq1rxy06hml2", "uqload:n67xtnobkxxj",
+          "uqload:oskhqrtj0zls", "uqload:2hxr52l52hhh", "uqload:mtqbiji84hpw", "uqload:0p8z83mjmeqc",
+          "uqload:zarrfrh9k10n", "uqload:vjsdd1b750q3", "uqload:5dogqc64gmhz", "uqload:nay1hcefu2hm",
+          "uqload:9qd8xtfffn35", "uqload:7kxocgfhkv94", "uqload:xfl05p5hhd3n", "uqload:5gy2pp56yw4j",
+          "uqload:d5gba207ltum", "uqload:ovo8kdua15mn", "uqload:0b4zlsq7gnq5", "uqload:zshxwd4d5lzn",
+          "uqload:m4qvmosriefp", "uqload:das684syxcnw", "uqload:tpoyj2dmn23g", "uqload:f54o1h7fsvd1",
+          "uqload:rr3cy39lu0od", "uqload:56ijev9bfhab", "uqload:ibet0pnke3m5", "uqload:bjg15e8qk5hp",
+          "uqload:8kmq4ekygw19", "uqload:lj9hwiry07g1", "uqload:c4dumyxnewmk", "uqload:huumii9wkko2",
+          "uqload:lrwjd8odi1ov", "uqload:uhyohcj4pfef", "uqload:h83aw7juanuq", "uqload:di6re2pvb9ae",
+          "uqload:xdsbgvk8g6ag", "uqload:y4ar4u8t71hj", "uqload:v4bcg78u3o2p", "uqload:3xzlhtub9f89",
+          "uqload:9v6et2w5dzoj", "uqload:7ed0ttrzpy2n", "uqload:exzvkpdslxa1", "uqload:7x7te2ue2kei",
+          "uqload:43tjb61t8pjj", "uqload:7g4mhly8c4u3", "uqload:8zt1efbnesmd", "uqload:i02wmuu05a2p",
+          "uqload:l9xsccghozwe", "uqload:jofg9ipk819v", "uqload:0n0608z6e1ro", "uqload:im8dh5k0q0tg",
+          "uqload:p4hea11xfb3b", "uqload:zqaz4twahout", "uqload:80i95bdni5nj", "uqload:rey8j8io3sgz",
+          "uqload:minoeppwsu09", "uqload:tqd5r40saqse", "uqload:y0jepjjfd9lx", "uqload:pl8t552h1tof",
+          "uqload:ip6fbtb1qkci", "uqload:e7z288ao73s0", "uqload:weenfvrdpg3t", "uqload:1f4xj2s1m9e6",
+          "uqload:uozgez8ttoqy", "", "uqload:fnuw8ekj84rk", "uqload:yskvwotyqiis",
+          "uqload:cpx3dk9ay3o4", "uqload:hkftus9hf86u", "uqload:judp9hrxvd5l", "uqload:wzayg6q4i6gv",
+          "uqload:imiv3z78qcbu", "uqload:nl42x9cq60kv", "uqload:m6dnpc6t9rmg",
+        ],
+      },
+    ],
+  },
+  {
+    title: "En diciembre llegaban las brisas",
+    addedAt: "2026-12-12",
+    genre: "drama",
+    gradient: ["#2a1e14", "#a8743a"],
+    tmdbShow: "En diciembre llegaban las brisas",
+    tmdbId: 340516,
+    tmdbYear: 2026,
+    poster: "https://image.tmdb.org/t/p/w500/tczZnjpluajsheBCBdRNkk4akk2.jpg",
+    seasons: [
+      { season: 1, srcs: Array(8).fill("") },
     ],
   },
 ];

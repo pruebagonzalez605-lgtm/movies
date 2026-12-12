@@ -1,0 +1,5 @@
+
+# Videos descargados en local (van a releases, nunca al repo)
+*.mp4
+# Estado local de wrangler dev
+media-proxy/.wrangler/

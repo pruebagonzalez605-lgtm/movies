@@ -191,3 +191,80 @@ test('dailymotion srcs mount the official player without sandbox, and only that 
     assert.notEqual(getProviderSandbox(other), null, other);
   }
 });
+
+test('the last-resort iframe prefers Latin Spanish audio over VidSrc, then Castilian', async () => {
+  const run = async (extra) => {
+    const mounted = [];
+    const candidates = [...extra, ...buildProviderCandidates({ kind: 'movie', tmdbId: 18785 })];
+    const context = vm.createContext({
+      state: {}, dom: { status: { style: {} } }, document: { getElementById: () => ({ style: {} }) },
+      window: { setTimeout() {}, clearTimeout() {} }, setTimeout() {}, playerConsole() {}, showExternalLoadingOverlay() {}, hideExternalLoadingOverlay() {},
+      getExternalEmbedInfo: async () => ({ kind: 'movie', tmdbId: 18785 }),
+      removeExternalRetryLink() {}, removeAudioTrackSelector() {},
+      fetchExternalCandidates: async () => ({ directStreams: [], movieDaysSearched: true, embedCandidates: candidates }),
+      fetchMovieDaysCandidates: async () => [],
+      resolveEmbedStream: async () => null,
+      mountExternalCandidate: (_, candidate) => { mounted.push(candidate.provider.name); return true; },
+      hideExternalProviderNotice() {}, showExternalRetryLink() {}, getProviderSandbox,
+      showUnavailablePlayerMessage: () => { throw Error('An iframe should load'); },
+    });
+    vm.runInContext(readFunction('tryHlsWishFallback', '// ==================== EPISODE GRID'), context);
+    assert.equal(await context.tryHlsWishFallback(), true);
+    return mounted;
+  };
+  const md = (name, lang) => ({ provider: { name }, url: `https://moviedays.top/${name}`, iframeEligible: true, resolveClean: false, lang });
+  assert.deepEqual(await run([md('Castellano', 'CASTELLANO'), md('Latino', 'LATINO')]), ['Latino']);
+  assert.deepEqual(await run([md('Castellano', 'CASTELLANO'), md('Sub', 'SUB')]), ['Castellano']);
+  assert.deepEqual(await run([md('Sub', 'SUB')]), ['VidSrc']);
+  const vimeos = { provider: { name: 'Vimeos' }, url: 'https://vimeos.net/embed-8pp8zm8ir9h7.html', iframeEligible: true, resolveClean: true, lang: 'LATINO' };
+  assert.deepEqual(await run([md('CineLink', 'LATINO'), vimeos]), ['Vimeos']);
+  assert.deepEqual(await run([md('Castellano', 'CASTELLANO'), { ...vimeos, lang: 'SUB' }]), ['Castellano']);
+});
+
+test('vimeos player routes load without sandbox; other vimeos paths and look-alike hosts stay sandboxed', () => {
+  for (const ok of ['https://vimeos.net/embed-snbp116qwmhw.html', 'https://www.vimeos.net/embed-8pp8zm8ir9h7.html', 'https://vimeos.net/e/snbp116qwmhw']) {
+    assert.equal(getProviderSandbox(ok), null, ok);
+  }
+  for (const bad of ['https://vimeos.net/', 'https://vimeos.net/ads/landing.html', 'http://vimeos.net/embed-snbp116qwmhw.html',
+    'https://vimeos.net.evil.example/embed-snbp116qwmhw.html', 'https://user:pw@vimeos.net/embed-snbp116qwmhw.html',
+    'https://vimeos.net:8443/embed-snbp116qwmhw.html', 'https://vimeos.net/embed-snbp116qwmhw.html/../x', 'https://moviedays.top/nw30tQ']) {
+    assert.notEqual(getProviderSandbox(bad), null, bad);
+  }
+});
+
+test('"Buscar otra fuente" moves to the next iframe: Spanish first, then the rest, then starts over', async () => {
+  const mounted = [];
+  const vimeos = { provider: { name: 'Vimeos' }, url: 'https://vimeos.net/embed-8pp8zm8ir9h7.html', iframeEligible: true, resolveClean: true, lang: 'LATINO' };
+  const cinelink = { provider: { name: 'CineLink' }, url: 'https://moviedays.top/nw30tQ', iframeEligible: true, resolveClean: false, lang: 'LATINO' };
+  const candidates = [cinelink, vimeos, ...buildProviderCandidates({ kind: 'movie', tmdbId: 18785 })];
+  const state = { currentProgressKey: 'movie:que-paso-ayer' };
+  const context = vm.createContext({
+    state, dom: { status: { style: {} } }, document: { getElementById: () => ({ style: {} }) },
+    window: { setTimeout() {}, clearTimeout() {} }, setTimeout() {}, playerConsole() {}, showExternalLoadingOverlay() {}, hideExternalLoadingOverlay() {},
+    getExternalEmbedInfo: async () => ({ kind: 'movie', tmdbId: 18785 }),
+    removeExternalRetryLink() {}, removeAudioTrackSelector() {},
+    fetchExternalCandidates: async () => ({ directStreams: [], movieDaysSearched: true, embedCandidates: [...candidates] }),
+    fetchMovieDaysCandidates: async () => [],
+    resolveEmbedStream: async () => null,
+    mountExternalCandidate: (_, candidate) => { mounted.push(candidate.provider.name); return true; },
+    hideExternalProviderNotice() {}, showExternalRetryLink() {}, getProviderSandbox,
+    showUnavailablePlayerMessage: () => { throw Error('An iframe should load'); },
+  });
+  vm.runInContext(readFunction('tryHlsWishFallback', '// ==================== EPISODE GRID'), context);
+  for (let i = 0; i < 6; i += 1) assert.equal(await context.tryHlsWishFallback(), true);
+  assert.deepEqual(mounted, ['Vimeos', 'CineLink', 'VidSrc', 'VidSrc SH', 'VidSrc Link', 'Vimeos']);
+  // Otro título empieza de nuevo por la mejor fuente
+  state.currentProgressKey = 'movie:otra';
+  await context.tryHlsWishFallback();
+  assert.equal(mounted.at(-1), 'Vimeos');
+});
+
+test('the official ok.ru player loads unsandboxed, other ok.ru pages stay isolated', () => {
+  assert.equal(getProviderSandbox('https://ok.ru/videoembed/4711407946351'), null);
+  for (const url of [
+    'https://ok.ru/video/4711407946351',
+    'https://ok.ru/videoembed/4711407946351?redirect=https://evil.example',
+    'https://ok.ru.evil.example/videoembed/4711407946351',
+    'https://m.ok.ru/videoembed/4711407946351',
+  ]) assert.notEqual(getProviderSandbox(url), null, url);
+});
