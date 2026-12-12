@@ -18,10 +18,10 @@ const OKRU_PLAYER = /^\/videoembed\/[1-9]\d{5,20}$/;
 // Reproductor oficial de YouTube sin cookies (src "youtube:<id>"), mismo trato.
 const YOUTUBE_PLAYER = /^\/embed\/[A-Za-z0-9_-]{11}$/;
 
-// uqload (src "uqload:<código>"): con sandbox muestra un muro y no reproduce.
-// Decisión del dueño del sitio (dic. 2026): sin sandbox, como Vimeos, solo
-// en la ruta del reproductor; trae la publicidad de uqload.
-const UQLOAD_PLAYER = /^\/embed-[a-z0-9]{8,16}\.html$/;
+// uqload (src "uqload:<código>") va con el sandbox normal: sin ventanas
+// emergentes, así su publicidad no abre pestañas al dar play (prueba del
+// dueño del sitio, dic. 2026). Si uqload responde con su muro antibloqueador,
+// se acepta: no se intenta esquivarlo.
 
 // Vimeos (fuente en español latino que entrega MovieDays) muestra "Desactiva
 // el sandbox" y no reproduce dentro de un iframe aislado. Decisión del dueño
@@ -41,8 +41,6 @@ export function getProviderSandbox(value) {
       && OKRU_PLAYER.test(url.pathname)) return null;
     if (url.origin === "https://www.youtube-nocookie.com" && !url.username && !url.password && !url.search
       && YOUTUBE_PLAYER.test(url.pathname)) return null;
-    if (url.origin === "https://uqload.vc" && !url.username && !url.password && !url.search
-      && UQLOAD_PLAYER.test(url.pathname)) return null;
     if (url.protocol === "https:" && VIMEOS_HOSTS.includes(url.hostname) && !url.port && !url.username && !url.password
       && VIMEOS_PLAYER.test(url.pathname)) return null;
     const provider = TMDB_EMBED_PROVIDERS.find(item => item.origin === url.origin);

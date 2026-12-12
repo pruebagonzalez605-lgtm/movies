@@ -12,7 +12,7 @@ import {
   slugify,
   resolveItemGenre,
   getItemGenreSync,
-} from "./shared/catalog-data.js?v=20261212-0115";
+} from "./shared/catalog-data.js?v=20261212-0324";
 import { genrePillHtml, applyGenrePillToCard } from "./ui/genre-filter.js";
 import { GENRE_BY_ID } from "./config/genres.js";
 

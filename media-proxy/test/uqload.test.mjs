@@ -11,9 +11,9 @@ test('hosts that merely contain "load." are not taken for ads; real ad hosts sti
   assert.deepEqual(extractCleanStreamsFromHtml('{"file":"https://ads.example.com/x.m3u8"}', 'https://example.com/'), []);
 });
 
-test('only the uqload player route loads unsandboxed', () => {
-  assert.equal(getProviderSandbox('https://uqload.vc/embed-sqrhd1ur7mz8.html'), null);
+test('uqload always loads sandboxed, so its ads cannot open popups', () => {
   for (const url of [
+    'https://uqload.vc/embed-sqrhd1ur7mz8.html',
     'https://uqload.vc/sqrhd1ur7mz8.html',
     'https://uqload.vc/embed-sqrhd1ur7mz8.html?r=https://evil.example',
     'https://uqload.vc.evil.example/embed-sqrhd1ur7mz8.html',
