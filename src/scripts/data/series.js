@@ -2630,4 +2630,34 @@ export const SERIES = [
       },
     ],
   },
+  {
+    title: "Pablo Escobar: el patrón del mal",
+    addedAt: "2026-12-13",
+    genre: "drama",
+    gradient: ["#1a1208", "#8a5a1c"],
+    tmdbShow: "Pablo Escobar: El Patrón del Mal",
+    tmdbId: 43348,
+    tmdbYear: 2012,
+    poster: "https://image.tmdb.org/t/p/w500/jZqm7HFuxfH9P0LFjQZ8nzrCUHP.jpg",
+    seasons: [
+      {
+        season: 1,
+        // Sin video propio: cada capítulo vacío lo busca el reproductor y usa
+        // embed69 en latino (tt2187850, 1x01 a 1x74, revisado el 2026-12-13).
+        // embed69 sigue el corte de 74 capítulos; TMDB cuenta 113 (Caracol).
+        srcs: [
+          "", "", "", "", "", "", "", "",
+          "", "", "", "", "", "", "", "",
+          "", "", "", "", "", "", "", "",
+          "", "", "", "", "", "", "", "",
+          "", "", "", "", "", "", "", "",
+          "", "", "", "", "", "", "", "",
+          "", "", "", "", "", "", "", "",
+          "", "", "", "", "", "", "", "",
+          "", "", "", "", "", "", "", "",
+          "", "",
+        ],
+      },
+    ],
+  },
 ];
