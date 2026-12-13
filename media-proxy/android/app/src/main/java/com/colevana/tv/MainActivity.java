@@ -5,7 +5,11 @@ import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.KeyEvent;
 import android.view.ViewGroup;
@@ -15,7 +19,14 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
 
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+
 import com.getcapacitor.BridgeActivity;
+
+import org.json.JSONObject;
+
+import java.util.Collections;
 
 /**
  * El WebChromeClient por defecto que trae Capacitor NO implementa
@@ -34,6 +45,7 @@ public class MainActivity extends BridgeActivity {
   private WebChromeClient.CustomViewCallback customViewCallback;
   private FrameLayout fullscreenContainer;
   private int savedSystemUiVisibility;
+  private long lastBridgeTapAt = 0;
 
   @Override
   public void onCreate(Bundle savedInstanceState) {
@@ -148,7 +160,60 @@ public class MainActivity extends BridgeActivity {
     // importar el dispositivo).
     if (isTvDevice()) {
       hideSystemUi();
+      installTapBridge(getBridge().getWebView());
     }
+  }
+
+  /**
+   * Los reproductores externos (vidsrc, uqload, ...) son iframes de otro
+   * origen: su boton de play solo responde a un toque y el control remoto
+   * no puede darlo. La pagina pide aqui un toque real en un punto del
+   * reproductor cuando el usuario aprieta OK.
+   *
+   * Seguridad: se usa WebMessageListener (no addJavascriptInterface, que
+   * tambien veria cualquier iframe de anuncios). El objeto ColevanaTap solo
+   * existe en el documento principal servido por https://colevana.com; se
+   * aceptan solo puntos dentro del 90 % central de la pantalla y como
+   * mucho un toque cada 1,2 s.
+   */
+  private void installTapBridge(WebView webView) {
+    if (webView == null || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
+    WebViewCompat.addWebMessageListener(
+        webView,
+        "ColevanaTap",
+        Collections.singleton("https://colevana.com"),
+        (view, message, sourceOrigin, isMainFrame, replyProxy) -> {
+          if (!isMainFrame || sourceOrigin == null
+              || !"https".equals(sourceOrigin.getScheme())
+              || !"colevana.com".equals(sourceOrigin.getHost())) return;
+          long now = SystemClock.uptimeMillis();
+          if (now - lastBridgeTapAt < 1200) return;
+          String data = message.getData();
+          if (data == null || data.length() > 200) return;
+          double fx;
+          double fy;
+          try {
+            JSONObject point = new JSONObject(data);
+            fx = point.getDouble("x");
+            fy = point.getDouble("y");
+          } catch (Exception ignored) {
+            return;
+          }
+          if (!(fx >= 0.05 && fx <= 0.95 && fy >= 0.05 && fy <= 0.95)) return;
+          if (view.getWidth() <= 0 || view.getHeight() <= 0 || view.getVisibility() != View.VISIBLE) return;
+          lastBridgeTapAt = now;
+          float x = (float) (fx * view.getWidth());
+          float y = (float) (fy * view.getHeight());
+          dispatchTap(view, now, MotionEvent.ACTION_DOWN, x, y);
+          view.postDelayed(() -> dispatchTap(view, now, MotionEvent.ACTION_UP, x, y), 60);
+        });
+  }
+
+  private static void dispatchTap(View view, long downTime, int action, float x, float y) {
+    MotionEvent event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0);
+    event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+    view.dispatchTouchEvent(event);
+    event.recycle();
   }
 
   @Override

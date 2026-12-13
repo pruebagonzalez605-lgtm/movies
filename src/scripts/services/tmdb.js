@@ -114,6 +114,43 @@ export async function tmdbGetImdbId(kind, tmdbId) {
   }
 }
 
+// Fondo horizontal y sinopsis para la interfaz de TV (hero del inicio y ficha
+// a pantalla completa). Con tmdbId se pide la ficha exacta; si no, el primer
+// resultado de la busqueda, igual que los posters.
+const TMDB_BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
+
+export async function tmdbGetDetails(kind, { title, year, tmdbId } = {}) {
+  const type = kind === "movie" ? "movie" : "tv";
+  const id = Number(tmdbId);
+  const hasId = Number.isSafeInteger(id) && id > 0;
+  if (!hasId && !title) return null;
+  const cacheKey = `details_${type}_${hasId ? id : `${title}_${year || ""}`}`;
+  const cached = tmdbCacheGet(cacheKey);
+  if (cached !== undefined) return cached;
+
+  try {
+    let result = null;
+    if (hasId) {
+      const data = await fetchSearchJson(`https://api.themoviedb.org/3/${type}/${id}?api_key=${TMDB_API_KEY}&language=${TMDB_LANG}`);
+      result = data && data.id ? data : null;
+    } else {
+      let url = `https://api.themoviedb.org/3/search/${type}?api_key=${TMDB_API_KEY}&language=${TMDB_LANG}&query=${encodeURIComponent(title)}`;
+      if (year) url += type === "movie" ? `&year=${year}` : `&first_air_date_year=${year}`;
+      const data = await fetchSearchJson(url);
+      result = (data.results && data.results[0]) || null;
+    }
+    const details = result ? {
+      backdrop: result.backdrop_path ? TMDB_BACKDROP_BASE + result.backdrop_path : null,
+      overview: typeof result.overview === "string" ? result.overview.trim() : "",
+      year: String(result.release_date || result.first_air_date || "").slice(0, 4) || null,
+    } : null;
+    tmdbCacheSet(cacheKey, details);
+    return details;
+  } catch {
+    return null;
+  }
+}
+
 export async function tmdbFindTvId(title, year) {
   const cacheKey = `tvid_${title}_${year || ""}`;
   const cached = tmdbCacheGet(cacheKey);

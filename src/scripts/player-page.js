@@ -1,5 +1,5 @@
 import { resolveMediaUrl, MEDIA_CONFIG } from "./config/media.js";
-import { tmdbFindTvId, tmdbGetImdbId } from "./services/tmdb.js?v=20261212-0324";
+import { tmdbFindTvId, tmdbGetImdbId } from "./services/tmdb.js?v=20261213-1717";
 import {
   buildEpisodePlayerUrl,
   buildMoviePlayerUrl,
@@ -10,13 +10,13 @@ import {
   resolveMovieCardPoster,
   resolveSeriesCardPoster,
   slugify,
-} from "./shared/catalog-data.js?v=20261212-0324";
+} from "./shared/catalog-data.js?v=20261213-1717";
 import { getKickSession, initKickAuthUI, COMMUNITY_API, communityAuthHeaders } from "./shared/kick-auth-ui.js";
 import { isTvDevice, isNativeAppShell } from "./shared/device.js";
 import { remoteKey, seekVideo } from "./tv/media-controls.js";
-import { createControlsVisibility } from "./tv/controls-visibility.js";
+import { createControlsVisibility } from "./tv/controls-visibility.js?v=20261213-1717";
 import { externalEmbedUrl, EXTERNAL_AD_NOTICE } from "./services/external-playback.js";
-import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, buildEmbed69Url, mergeProviderCandidates, getProviderSandbox } from "./services/external-providers.js?v=20261212-0324";
+import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, buildEmbed69Url, mergeProviderCandidates, getProviderSandbox, withProviderAutoplay, withYoutubeCaptionsOff, YOUTUBE_EMBED_ORIGIN } from "./services/external-providers.js?v=20261213-1717";
 
 const MIN_RESUME_SECONDS = 3;
 const END_PROGRESS_MARGIN_SECONDS = 15;
@@ -114,6 +114,7 @@ const state = {
   waitingTimer: null,
   playerUi: null,
   tvVisibility: null,
+  tvExternalVisibility: null,
   resumePrompted: false,
   availableSources: [],
   currentQuality: 1080,
@@ -1911,13 +1912,32 @@ function bindEvents() {
   dom.resumeClose?.addEventListener("click", closeResumeModal);
   document.getElementById("dismissExternalNotice")?.addEventListener("click", () => {
     if (dom.externalNotice) dom.externalNotice.hidden = true;
-    document.getElementById(RETRY_LINK_ID)?.focus();
+    // En TV el foco no salta a "Buscar otra fuente": un segundo OK lo pulsaba
+    // y cambiaba de fuente sin querer.
+    if (isTvDevice()) document.activeElement?.blur();
+    else document.getElementById(RETRY_LINK_ID)?.focus();
   });
+  // Al entrar en pantalla completa real el WebView de TV se reacomoda y el
+  // foco caía en <body>: el siguiente botón del mando no respondía. Se
+  // recuerda el último elemento enfocado y se devuelve tras el cambio.
+  let lastFocused = null;
+  document.addEventListener("focusin", (event) => {
+    if (event.target instanceof HTMLElement && event.target !== document.body) lastFocused = event.target;
+  });
+  const restoreLostFocus = () => {
+    window.setTimeout(() => {
+      const active = document.activeElement;
+      if (active && active !== document.body) return;
+      if (lastFocused?.isConnected && lastFocused.getClientRects().length) lastFocused.focus({ preventScroll: true });
+    }, 60);
+  };
   const onFsChange = () => {
     if (!isPlayerFullscreen() && state.nextEpisodeVisible) {
       hideNextEpisodeOverlay();
     }
+    if (isTvDevice()) restoreLostFocus();
   };
+  if (isTvDevice()) window.addEventListener("resize", restoreLostFocus);
   document.addEventListener("fullscreenchange", onFsChange);
   document.addEventListener("webkitfullscreenchange", onFsChange);
   // Plyr emite enter/exit en el player cuando existe
@@ -1996,7 +2016,21 @@ function initRemoteSeekControls() {
     dom.mediaSlot.addEventListener("focusin", (event) => {
       if (event.target !== getActiveVideo() && state.playbackMode === "video") state.tvVisibility.show();
     });
+    // Fuente externa (iframe): "Buscar otra fuente", "Episodios" y el aviso
+    // de anuncios se ocultan solos para no tapar el video ni quedar bajo un
+    // OK distraído. El aviso solo se ve la primera vez.
+    state.tvExternalVisibility = createControlsVisibility({
+      slot: dom.mediaSlot, getVideo: () => null, getPlayer: () => null,
+      isBlocked: () => state.playbackMode !== "external" || hasOpenPanel(),
+      delay: 6000,
+      onHide: () => { if (dom.externalNotice) dom.externalNotice.hidden = true; },
+    });
   }
+  const focusExternalControl = () => {
+    const target = [document.getElementById(RETRY_LINK_ID), dom.episodeToggleBtn]
+      .find((el) => el?.isConnected && !el.hidden && el.getClientRects().length > 0);
+    target?.focus();
+  };
   const reveal = () => {
     if (state.tvVisibility) state.tvVisibility.show();
     else state.playerUi?.toggleControls?.(true);
@@ -2009,6 +2043,23 @@ function initRemoteSeekControls() {
       ".catalog-modal.is-open, .site-nav.is-open, .episode-grid-container.open, .season-dropdown-panel.open, .site-search-dropdown.is-open, .plyr__menu__container:not([hidden])",
     );
     if (overlayOpen || active?.matches("textarea, select, input:not([type='range']), [contenteditable='true']")) return false;
+    if (state.playbackMode === "external" && isTvDevice() && state.tvExternalVisibility) {
+      const external = state.tvExternalVisibility;
+      const onNothing = !active || active === document.body;
+      if (!onNothing && !dom.mediaSlot?.contains(active)) return false;
+      if (["Escape", "Backspace", "BrowserBack", "GoBack"].includes(key)) return external.hide();
+      const playKeys = ["Enter", " ", "Spacebar", "MediaPlayPause", "MediaPlay", "MediaPause"];
+      if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", ...playKeys].includes(key)) return false;
+      external.show();
+      if (!onNothing) return false; // ya hay un botón enfocado: navegación normal
+      if (event.repeat) return true;
+      // OK sin nada enfocado nunca pulsa uno de nuestros botones por
+      // accidente: en el APK toca el centro del reproductor externo (su
+      // propio botón de play/pausa, al que el mando no llega).
+      if (key.startsWith("Arrow")) focusExternalControl();
+      else tapExternalPlayer();
+      return true;
+    }
     const video = syncActiveVideo();
     if (state.playbackMode !== "video" || !video?.isConnected) return false;
     const inPlayer = active === document.body || dom.mediaSlot?.contains(active);
@@ -2048,7 +2099,7 @@ function initRemoteSeekControls() {
   // Android entrega teclas multimedia que algunos WebView no convierten a DOM.
   window.ColevanaRemote = {
     handleKey: (key, repeat = false) => handleKey({ key, repeat }),
-    hideControls: () => state.tvVisibility?.hide() || false,
+    hideControls: () => state.tvVisibility?.hide() || state.tvExternalVisibility?.hide() || false,
   };
   dom.tvControls?.addEventListener("click", (event) => {
     const action = event.target.closest("[data-tv-action]")?.dataset.tvAction;
@@ -2853,6 +2904,55 @@ function showExternalRetryLink(label, onRetry) {
   else dom.status.insertAdjacentElement("afterend", link);
 }
 
+// Los reproductores externos (vidsrc, uqload...) son de otro origen y el
+// mando no puede pulsar su botón de play. El APK (1.0.38+) expone
+// window.ColevanaTap solo a esta página de colevana.com y hace un toque
+// real en el punto pedido (ver MainActivity.installTapBridge).
+function tapExternalPlayer() {
+  const bridge = window.ColevanaTap;
+  const iframe = dom.mediaSlot?.querySelector("iframe");
+  if (typeof bridge?.postMessage !== "function" || !iframe) return false;
+  const rect = iframe.getBoundingClientRect();
+  if (!rect.width || !rect.height) return false;
+  const x = (rect.left + rect.width / 2) / window.innerWidth;
+  const y = (rect.top + rect.height / 2) / window.innerHeight;
+  bridge.postMessage(JSON.stringify({ x, y }));
+  // El toque deja el foco dentro del iframe y las flechas del mando ya no
+  // llegarían a esta página: se recupera enseguida.
+  for (const delay of [250, 700]) {
+    window.setTimeout(() => {
+      if (document.activeElement !== iframe) return;
+      iframe.blur();
+      window.focus();
+    }, delay);
+  }
+  return true;
+}
+
+// El módulo de subtítulos de YouTube se carga cuando arranca la reproducción
+// (y puede volver a cargarse), así que las órdenes se repiten durante los
+// primeros segundos. setOption("captions", "track", {}) es la que los apaga
+// aunque ya estén en pantalla; unloadModule evita que se carguen al inicio.
+function silenceYoutubeCaptions(iframe) {
+  const send = (func, args) => {
+    try {
+      iframe.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args, id: 1, channel: "widget" }), YOUTUBE_EMBED_ORIGIN);
+    } catch (_) {}
+  };
+  iframe.addEventListener("load", () => {
+    for (const delay of [500, 1500, 3000, 6000, 10000, 15000, 20000]) {
+      window.setTimeout(() => {
+        if (!iframe.isConnected) return;
+        try {
+          iframe.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), YOUTUBE_EMBED_ORIGIN);
+        } catch (_) {}
+        if (delay <= 1500) send("unloadModule", ["captions"]);
+        send("setOption", ["captions", "track", {}]);
+      }, delay);
+    }
+  });
+}
+
 function mountExternalCandidate(container, candidate) {
   if (!container || !candidate?.iframeEligible || !candidate.url) return false;
 
@@ -2872,8 +2972,12 @@ function mountExternalCandidate(container, candidate) {
     state._hls = null;
   }
 
+  // El sandbox se decide sobre la URL tal como llegó; el autoplay de TV se
+  // añade después, solo en las rutas exactas que lo aceptan.
+  const sandbox = getProviderSandbox(url.href);
   const iframe = document.createElement("iframe");
-  iframe.src = url.href;
+  iframe.src = withYoutubeCaptionsOff(isTvDevice() ? withProviderAutoplay(url.href) : url.href, window.location.origin);
+  if (iframe.src.startsWith(`${YOUTUBE_EMBED_ORIGIN}/`)) silenceYoutubeCaptions(iframe);
   iframe.title = `Reproductor externo: ${candidate.provider?.name || url.hostname}`;
   iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
   iframe.allowFullscreen = true;
@@ -2881,7 +2985,6 @@ function mountExternalCandidate(container, candidate) {
   // Solo las rutas de reproductor de los proveedores TMDB conocidos van sin
   // sandbox (lo rechazan). Cualquier otro host queda aislado: sin
   // allow-top-navigation ni allow-popups no puede redirigir la web a anuncios.
-  const sandbox = getProviderSandbox(url.href);
   if (sandbox !== null) iframe.setAttribute("sandbox", sandbox);
   iframe.referrerPolicy = "origin";
   iframe.loading = "eager";
@@ -2891,6 +2994,9 @@ function mountExternalCandidate(container, candidate) {
   container.replaceChildren(iframe);
   restoreMediaSlotOverlays(container);
   state.playbackMode = "external";
+  // Los botones ↶ 10 s / Pausar solo controlan el <video> propio: sobre un
+  // iframe externo no hacen nada y tapaban "Buscar otra fuente".
+  if (dom.tvControls) dom.tvControls.hidden = true;
   bindExternalPlaybackTracking(state.currentProgressKey);
   showExternalProviderNotice();
   if (dom.status) {
@@ -2900,6 +3006,9 @@ function mountExternalCandidate(container, candidate) {
   showExternalRetryLink("Buscar otra fuente", async () => {
     await tryHlsWishFallback(true);
   });
+  // En TV los botones sobre el iframe se ocultan solos a los pocos segundos;
+  // cualquier flecha los vuelve a mostrar (ver handleKey).
+  state.tvExternalVisibility?.show();
   return true;
 }
 

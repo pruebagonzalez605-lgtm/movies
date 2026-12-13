@@ -30,7 +30,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="./site.webmanifest">
-  <link rel="stylesheet" href="./src/styles/app.css?v=20261212-0324">
+  <link rel="stylesheet" href="./src/styles/app.css?v=20261213-1717">
 </head>
 
 <body data-page="search">
@@ -74,6 +74,11 @@
         <span class="catalog-kicker">BÚSQUEDA · COLEVANA</span>
         <h1 id="searchTitle">Busca en tu cartelera</h1>
         <p id="searchIntro">Encuentra peliculas, series, sagas o capitulos desde un solo lugar.</p>
+        <!-- En TV la barra del encabezado vive dentro del menú: esta queda a la vista. -->
+        <form class="search-page-form" action="./search.html" method="get" role="search">
+          <input class="search-page-input" type="search" name="q" placeholder="Película, serie o capítulo" aria-label="Buscar en el sitio" autocomplete="off">
+          <button class="search-page-submit" type="submit">Buscar</button>
+        </form>
       </div>
     </section>
 
@@ -82,15 +87,15 @@
 
     <section class="catalog-section">
       <h2 class="sr-only" id="searchResultsHeading">Resultados</h2>
-      <div class="carousel-label" id="searchCount">Escribe algo en la barra para empezar.</div>
+      <div class="carousel-label" id="searchCount">Escribe arriba qué quieres ver.</div>
       <div class="search-results-grid" id="searchResults"></div>
     </section>
   </main>
 
-  <script type="module" src="./src/scripts/nav.js?v=20261212-0324"></script>
-  <script type="module" src="./src/scripts/environment-boot.js?v=20261212-0324"></script>
-  <script type="module" src="./src/scripts/search-ui.js?v=20261212-0324"></script>
-  <script type="module" src="./src/scripts/search-page.js?v=20261212-0324"></script>
+  <script type="module" src="./src/scripts/nav.js?v=20261213-1717"></script>
+  <script type="module" src="./src/scripts/environment-boot.js?v=20261213-1717"></script>
+  <script type="module" src="./src/scripts/search-ui.js?v=20261213-1717"></script>
+  <script type="module" src="./src/scripts/search-page.js?v=20261213-1717"></script>
 </body>
 
 </html>

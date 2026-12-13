@@ -1,4 +1,4 @@
-import { MOVIES } from "../data/movies.js?v=20261212-0324";
+import { MOVIES } from "../data/movies.js?v=20261213-1717";
 import {
   GENRE_DEFINITIONS,
   GENRE_BY_ID,
@@ -15,7 +15,7 @@ let tmdbServicePromise = null;
 
 function loadTmdbService() {
   if (!tmdbServicePromise) {
-    tmdbServicePromise = import("../services/tmdb.js?v=20261212-0324")
+    tmdbServicePromise = import("../services/tmdb.js?v=20261213-1717")
       .catch((error) => {
         tmdbServicePromise = null;
         throw error;
@@ -26,7 +26,7 @@ function loadTmdbService() {
 
 function loadSeriesData() {
   if (!seriesDataPromise) {
-    seriesDataPromise = import("../data/series.js?v=20261212-0324")
+    seriesDataPromise = import("../data/series.js?v=20261213-1717")
       .then((module) => module.SERIES)
       .catch((error) => {
         seriesDataPromise = null;
@@ -283,6 +283,20 @@ export async function resolveMovieCardPoster(movie) {
   if (saved) return saved;
   const tmdb = await loadTmdbService();
   return tmdb.resolveMoviePoster(movie);
+}
+
+/**
+ * Fondo horizontal, sinopsis y año de TMDB para la interfaz de TV.
+ * kind: "movie" | "series" | "saga" (una saga usa su primera pelicula).
+ */
+export async function resolveItemDetails(item, kind = "movie") {
+  if (!item) return null;
+  const tmdb = await loadTmdbService();
+  if (kind === "saga") return resolveItemDetails(item.movies && item.movies[0], "movie");
+  if (kind === "series") {
+    return tmdb.tmdbGetDetails("tv", { title: item.tmdbShow || item.title, year: item.tmdbYear, tmdbId: item.tmdbId });
+  }
+  return tmdb.tmdbGetDetails("movie", { title: item.tmdbTitle || item.title, year: item.tmdbYear, tmdbId: item.tmdbId });
 }
 
 export async function resolveSagaCardPoster(saga) {

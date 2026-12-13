@@ -6,7 +6,7 @@ let catalogDataPromise = null;
 
 function loadCatalogData() {
   if (!catalogDataPromise) {
-    catalogDataPromise = import("./shared/catalog-data.js?v=20261212-0324")
+    catalogDataPromise = import("./shared/catalog-data.js?v=20261213-1717")
       .catch((error) => {
         catalogDataPromise = null;
         throw error;
@@ -158,14 +158,14 @@ async function setupGenres() {
 async function init() {
   initKickAuthUI();
 
-  document.querySelectorAll(".site-search-input").forEach((input) => {
+  document.querySelectorAll(".site-search-input, .search-page-input").forEach((input) => {
     input.value = query;
   });
 
   if (!query) {
     titleNode.textContent = "Busca en tu cartelera";
     introNode.textContent = "Encuentra peliculas, series, sagas o capitulos desde un solo lugar.";
-    countNode.textContent = "Escribe algo en la barra para empezar.";
+    countNode.textContent = "Escribe arriba qué quieres ver.";
     resultsNode.innerHTML = "";
     if (genreFilter) genreFilter.element.hidden = true;
     return;
@@ -195,6 +195,21 @@ async function init() {
 
   renderResults();
   setupGenres();
+  focusFirstResultOnTv();
+}
+
+// Con el mando, tras buscar lo natural es caer en el primer resultado, no
+// otra vez en el buscador (salvo que el usuario esté escribiendo).
+function focusFirstResultOnTv() {
+  if (!document.documentElement.classList.contains("tv-device")) return;
+  const active = document.activeElement;
+  const idle = !active || active === document.body
+    || (active.classList.contains("search-page-input") && active.dataset.tvEditing !== "true");
+  if (!idle) return;
+  const first = resultsNode.querySelector(".search-result-card");
+  if (!first) return;
+  first.focus({ preventScroll: true });
+  first.scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
 init();

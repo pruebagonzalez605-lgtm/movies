@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
-import { buildProviderCandidates, mergeProviderCandidates, TMDB_EMBED_PROVIDERS, getProviderSandbox } from '../../src/scripts/services/external-providers.js';
+import { buildProviderCandidates, mergeProviderCandidates, TMDB_EMBED_PROVIDERS, getProviderSandbox, withProviderAutoplay, withYoutubeCaptionsOff, YOUTUBE_EMBED_ORIGIN } from '../../src/scripts/services/external-providers.js';
 
 test('each provider has separate movie and episode routes with the exact requested episode', () => {
   const movies = buildProviderCandidates({ kind: 'movie', tmdbId: 57214 });
@@ -43,7 +43,7 @@ test('iframe mounting rejects unsafe URLs and omits sandbox only for supported p
     const attributes = new Map();
     const iframe = { style: {}, setAttribute: (key, value) => attributes.set(key, value) };
     const context = vm.createContext({
-      getProviderSandbox, TMDB_EMBED_PROVIDERS, URL, state: {}, dom: {}, document: { createElement: () => iframe },
+      getProviderSandbox, withProviderAutoplay, withYoutubeCaptionsOff, YOUTUBE_EMBED_ORIGIN, silenceYoutubeCaptions() {}, window: { location: { origin: 'https://colevana.com' } }, isTvDevice: () => false, TMDB_EMBED_PROVIDERS, URL, state: {}, dom: {}, document: { createElement: () => iframe },
       stopExternalTracking() {}, removeAudioTrackSelector() {}, destroyPlayerUi() {},
       restoreMediaSlotOverlays() {}, bindExternalPlaybackTracking() {}, hideExternalProviderNotice() {}, showExternalProviderNotice() {},
       showExternalRetryLink() {},

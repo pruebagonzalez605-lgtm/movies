@@ -15,9 +15,11 @@ import {
   getItemGenreSync,
   optimizePosterUrl,
   slugify,
-} from "./shared/catalog-data.js?v=20261212-0324";
+  resolveItemDetails,
+} from "./shared/catalog-data.js?v=20261213-1717";
 import { GENRE_BY_ID } from "./config/genres.js";
 import { initKickAuthUI } from "./shared/kick-auth-ui.js";
+import { isTvDevice } from "./shared/device.js";
 import {
   createGenreFilter,
   genrePillHtml,
@@ -34,6 +36,7 @@ const secondarySection = document.getElementById("catalogSecondarySection");
 const genreFilterMount = document.querySelector("[data-genre-filter]");
 
 let modalElements = null;
+const isTv = isTvDevice();
 
 /** Estado del filtro de género (uno solo a la vez) */
 const genreState = {
@@ -150,6 +153,7 @@ function ensureCatalogModal() {
   overlay.className = "catalog-modal";
   overlay.innerHTML = `
     <div class="catalog-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="catalogModalTitle">
+      <div class="catalog-modal-art" aria-hidden="true"><img alt="" decoding="async"></div>
       <button class="catalog-modal-close" type="button" aria-label="Cerrar modal">Cerrar</button>
       <div class="catalog-modal-head">
         <span class="catalog-kicker" data-modal-kicker>Seleccion</span>
@@ -169,14 +173,21 @@ function ensureCatalogModal() {
     title: overlay.querySelector("[data-modal-title]"),
     intro: overlay.querySelector("[data-modal-intro]"),
     content: overlay.querySelector("[data-modal-content]"),
+    art: overlay.querySelector(".catalog-modal-art"),
     returnFocus: null,
+    fromUrl: false,
     close() {
       if (!overlay.classList.contains("is-open")) return;
       overlay.classList.remove("is-open");
       document.body.classList.remove("modal-open");
       this.returnFocus?.focus?.();
+      if (isTv) finishTvFicha(this.fromUrl);
     },
   };
+  if (isTv) {
+    closeBtn.textContent = "Volver";
+    closeBtn.setAttribute("aria-label", "Volver");
+  }
 
   closeBtn.addEventListener("click", () => modal.close());
   overlay.addEventListener("click", (event) => {
@@ -190,14 +201,70 @@ function ensureCatalogModal() {
   return modal;
 }
 
-function openCatalogModal({ kicker, title, intro, buildContent }) {
+/*
+ * TV: la ficha ocupa toda la pantalla y Atras es lineal.
+ * - Abierta desde una tarjeta de esta pagina: la URL pasa a ?item= (asi, al
+ *   volver del reproductor, la ficha sigue abierta) y al cerrarla se vuelve
+ *   a la grilla.
+ * - Abierta desde otra pagina (inicio, buscador): cerrarla vuelve alli.
+ */
+function rememberTvFicha(slug) {
+  if (!isTv || !slug) return;
+  const params = new URLSearchParams(window.location.search);
+  params.set("item", slug);
+  window.history.replaceState({ tvFicha: "grid" }, "", `${window.location.pathname}?${params}`);
+}
+
+function finishTvFicha(fromUrl) {
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has("item")) return;
+  const fromGrid = window.history.state?.tvFicha === "grid";
+  if (fromUrl && !fromGrid && window.history.length > 1) {
+    window.history.back();
+    return;
+  }
+  params.delete("item");
+  const query = params.toString();
+  window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : ""));
+}
+
+/** TV: fondo horizontal (o poster) y sinopsis de TMDB en la ficha. */
+function decorateTvFicha(modal, { item, kind, resolvePoster }) {
+  const image = modal.art?.querySelector("img");
+  if (!isTv || !image) return;
+  const token = {};
+  modal.artToken = token;
+  modal.art.classList.remove("is-ready", "is-poster");
+  image.removeAttribute("src");
+  const show = (url, isPoster) => {
+    if (!url || modal.artToken !== token) return;
+    image.onload = () => {
+      if (modal.artToken !== token) return;
+      modal.art.classList.toggle("is-poster", isPoster);
+      modal.art.classList.add("is-ready");
+    };
+    image.src = url;
+  };
+  Promise.resolve(resolveItemDetails(item, kind)).catch(() => null).then(async (details) => {
+    if (modal.artToken !== token) return;
+    // En una saga la sinopsis seria la de su primera pelicula: no se usa.
+    if (details?.overview && kind !== "saga") modal.intro.textContent = details.overview;
+    if (details?.backdrop) { show(details.backdrop, false); return; }
+    const poster = await Promise.resolve(resolvePoster()).catch(() => null);
+    show(poster ? optimizePosterUrl(poster) : null, true);
+  });
+}
+
+function openCatalogModal({ kicker, title, intro, buildContent, tv = null, fromUrl = false }) {
   const modal = ensureCatalogModal();
   modal.returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  modal.fromUrl = fromUrl;
   modal.kicker.textContent = kicker;
   modal.title.textContent = title;
   modal.intro.textContent = intro;
   modal.content.innerHTML = "";
   buildContent(modal.content);
+  if (tv) decorateTvFicha(modal, tv);
   modal.overlay.classList.add("is-open");
   document.body.classList.add("modal-open");
   modal.closeBtn.focus();
@@ -323,6 +390,7 @@ function createCardForItem(item, poster) {
       [...primaryGrid.children].forEach((node) => node.classList.remove("is-selected"));
       card.classList.add("is-selected");
       openSeriesModal(item);
+      rememberTvFicha(slugify(item.title));
     });
     return card;
   }
@@ -407,15 +475,43 @@ async function setupGenreFilters(items, kind) {
 }
 
 /** Modal de temporadas/episodios de una serie */
-function openSeriesModal(serie) {
+function openSeriesModal(serie, { fromUrl = false } = {}) {
+  const seasons = serie.seasons.length;
   openCatalogModal({
-    kicker: "Serie",
+    kicker: isTv ? `Serie · ${seasons} ${seasons === 1 ? "temporada" : "temporadas"}` : "Serie",
     title: serie.title,
     intro: "Selecciona una temporada y entra al episodio que quieras ver.",
+    tv: { item: serie, kind: "series", resolvePoster: () => resolveSeriesCardPoster(serie) },
+    fromUrl,
     buildContent(content) {
+      // Con muchas temporadas (Naruto: 20) bajar con el mando hasta la última
+      // eran cientos de pulsaciones: una fila de saltos lleva a cada una.
+      const blocks = [];
+      if (serie.seasons.length > 1) {
+        const jump = document.createElement("nav");
+        jump.className = "catalog-season-jump";
+        jump.setAttribute("aria-label", "Ir a temporada");
+        jump.dataset.skipInitialFocus = "";
+        serie.seasons.forEach((season, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = `T${season.season}`;
+          button.setAttribute("aria-label", `Ir a la temporada ${season.season}`);
+          button.addEventListener("click", () => {
+            const block = blocks[index];
+            if (!block) return;
+            block.scrollIntoView({ block: "start", behavior: "smooth" });
+            const first = block.querySelector(".catalog-inline-card");
+            if (first) first.focus({ preventScroll: true });
+          });
+          jump.appendChild(button);
+        });
+        content.appendChild(jump);
+      }
       serie.seasons.forEach((season) => {
         const block = document.createElement("section");
         block.className = "catalog-modal-section";
+        blocks.push(block);
         block.innerHTML = `
           <div class="catalog-season-title">Temporada ${season.season}</div>
           <div class="catalog-inline-grid"><div class="catalog-empty">Cargando episodios...</div></div>
@@ -438,12 +534,14 @@ function openSeriesModal(serie) {
 }
 
 /** Modal con las peliculas de una saga */
-function openSagaModal(saga) {
+function openSagaModal(saga, { fromUrl = false } = {}) {
   const posterNodes = [];
   openCatalogModal({
-    kicker: "Saga",
+    kicker: isTv ? `Saga · ${saga.movies.length} ${saga.movies.length === 1 ? "película" : "películas"}` : "Saga",
     title: saga.name,
     intro: "Selecciona la pelicula de la franquicia que quieres abrir.",
+    tv: { item: saga, kind: "saga", resolvePoster: () => resolveSagaCardPoster(saga) },
+    fromUrl,
     buildContent(content) {
       const grid = document.createElement("div");
       grid.className = "catalog-inline-grid catalog-inline-grid-posters";
@@ -486,6 +584,7 @@ function createSagaCard(saga, posterUrl) {
     [...primaryGrid.children].forEach((node) => node.classList.remove("is-selected"));
     card.classList.add("is-selected");
     openSagaModal(saga);
+    rememberTvFicha(saga.slug);
   });
   return card;
 }
@@ -549,7 +648,11 @@ async function renderSeriesPage() {
   const requestedSeries = new URLSearchParams(location.search).get("item");
   if (requestedSeries) {
     const match = series.find((serie) => slugify(serie.title) === requestedSeries);
-    if (match) openSeriesModal(match);
+    if (match) {
+      openSeriesModal(match, { fromUrl: true });
+      // Al cerrar (si no se vuelve a otra pagina) el foco cae en su tarjeta.
+      if (modalElements) modalElements.returnFocus = genreState.cardsByItem.get(match) || null;
+    }
   }
 
   if (secondarySection) secondarySection.style.display = "none";
@@ -588,7 +691,10 @@ async function renderSagasPage() {
   const requestedSaga = new URLSearchParams(location.search).get("item");
   if (requestedSaga) {
     const match = sagas.find((saga) => saga.slug === requestedSaga);
-    if (match) openSagaModal(match);
+    if (match) {
+      openSagaModal(match, { fromUrl: true });
+      if (modalElements) modalElements.returnFocus = genreState.cardsByItem.get(match) || null;
+    }
   }
 
   if (secondarySection) secondarySection.style.display = "none";

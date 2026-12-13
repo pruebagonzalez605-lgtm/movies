@@ -12,9 +12,11 @@ import {
   slugify,
   resolveItemGenre,
   getItemGenreSync,
-} from "./shared/catalog-data.js?v=20261212-0324";
+  resolveItemDetails,
+} from "./shared/catalog-data.js?v=20261213-1717";
 import { genrePillHtml, applyGenrePillToCard } from "./ui/genre-filter.js";
 import { GENRE_BY_ID } from "./config/genres.js";
+import { isTvDevice } from "./shared/device.js";
 
 const moviesGrid = document.getElementById("homeMoviesGrid");
 const seriesGrid = document.getElementById("homeSeriesGrid");
@@ -25,6 +27,8 @@ const featureImage = document.getElementById("homeFeatureImage");
 const featureTitle = document.getElementById("homeFeatureTitle");
 const featureDescription = document.getElementById("homeFeatureDescription");
 const featurePlay = document.getElementById("homeFeaturePlay");
+const featureMore = document.querySelector(".home-feature-more");
+const isTv = isTvDevice();
 
 const posterConfigs = new WeakMap();
 const posterObserver = "IntersectionObserver" in window
@@ -122,6 +126,7 @@ function createPosterCard({ href, title, poster, resolvePoster, gradient, isNew,
   const link = document.createElement("a");
   link.className = "catalog-card catalog-card-poster-only";
   link.href = href;
+  link.tvEntry = { kind, item, href, title, poster, resolvePoster };
   link.innerHTML = `
     <div class="catalog-card-art">
       ${isNew ? '<span class="catalog-new-badge">Nuevo</span>' : ""}
@@ -163,6 +168,7 @@ function renderMovies() {
     item: movie,
     kind: "movie",
   })));
+  appendTvMoreCard(moviesGrid, "movie");
 }
 
 async function renderSeries() {
@@ -178,6 +184,7 @@ async function renderSeries() {
     item: serie,
     kind: "series",
   })));
+  appendTvMoreCard(seriesGrid, "series");
   seriesGrid.classList.remove("is-pending");
 }
 
@@ -194,7 +201,156 @@ function renderSagas() {
     item: saga.movies[0] || null,
     kind: "movie",
   })));
+  if (isTv) {
+    // En TV la tarjeta representa la saga entera (hero: "N peliculas").
+    [...sagasGrid.children].forEach((card, index) => {
+      if (card.tvEntry) card.tvEntry = { ...card.tvEntry, kind: "saga", item: sagas[index] };
+    });
+  }
+  appendTvMoreCard(sagasGrid, "saga");
   sagasGrid.classList.remove("is-pending");
+}
+
+/* ===== Interfaz de TV: el hero sigue a la tarjeta enfocada ===== */
+
+const TV_KIND = {
+  movie: { label: "Película", action: "Reproducir", page: "./movies.html", more: "Todas las películas" },
+  series: { label: "Serie", action: "Ver episodios", page: "./series.html", more: "Todas las series" },
+  saga: { label: "Saga", action: "Ver películas", page: "./sagas.html", more: "Todas las sagas" },
+};
+
+/** Ultima tarjeta de cada fila en TV: lleva a la seccion completa. */
+function appendTvMoreCard(grid, kind) {
+  if (!isTv || !grid) return;
+  const link = document.createElement("a");
+  link.className = "catalog-card catalog-card-poster-only tv-more-card";
+  link.href = TV_KIND[kind].page;
+  link.innerHTML = `
+    <div class="catalog-card-art"><span class="tv-more-card-arrow" aria-hidden="true">→</span></div>
+    <div class="catalog-card-copy"><h3></h3></div>
+  `;
+  link.querySelector("h3").textContent = TV_KIND[kind].more;
+  grid.appendChild(link);
+}
+
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+
+function tvHeroMeta({ kind, item }) {
+  if (kind === "saga") {
+    const genre = GENRE_BY_ID[getItemGenreSync(item.movies[0])]?.name;
+    return [genre, plural(item.movies.length, "película", "películas")].filter(Boolean).join(" · ");
+  }
+  if (kind === "series") {
+    const genre = GENRE_BY_ID[getItemGenreSync(item)]?.name;
+    return [genre, item.tmdbYear, plural(item.seasons.length, "temporada", "temporadas")].filter(Boolean).join(" · ");
+  }
+  return featureMeta(item);
+}
+
+let tvOverview = null;
+let tvHeroToken = 0;
+let tvHeroEntry = null;
+
+function setTvHeroImage(url, isPoster, token) {
+  const art = featureImage?.parentElement;
+  if (!url || !featureImage) return;
+  if (featureImage.getAttribute("src") === url) {
+    art?.classList.remove("is-loading");
+    featureSection?.classList.toggle("is-poster", isPoster);
+    return;
+  }
+  const image = new Image();
+  image.decoding = "async";
+  image.onload = () => {
+    if (token !== tvHeroToken) return;
+    featureImage.removeAttribute("srcset");
+    featureImage.removeAttribute("sizes");
+    featureImage.src = url;
+    featureSection?.classList.toggle("is-poster", isPoster);
+    art?.classList.remove("is-loading");
+  };
+  image.src = url;
+}
+
+function showTvHero(entry, { keepImage = false } = {}) {
+  if (!entry?.item || !featureTitle) return;
+  tvHeroEntry = entry;
+  const token = ++tvHeroToken;
+  const kind = TV_KIND[entry.kind] ? entry.kind : "movie";
+  featureTitle.textContent = entry.title;
+  if (entry.featured) {
+    renderFeatureKicker(entry.item);
+  } else if (featureKicker) {
+    const parts = [];
+    if (kind !== "saga" && isNewItem(entry.item)) {
+      const dot = document.createElement("span");
+      dot.className = "marquee-dot";
+      dot.setAttribute("aria-hidden", "true");
+      parts.push(dot, `Nuevo · ${TV_KIND[kind].label}`);
+    } else {
+      parts.push(TV_KIND[kind].label);
+    }
+    featureKicker.replaceChildren(...parts);
+  }
+  if (featureDescription) featureDescription.textContent = tvHeroMeta({ kind, item: entry.item });
+  if (tvOverview) { tvOverview.textContent = ""; tvOverview.hidden = true; }
+  if (featurePlay) {
+    featurePlay.href = entry.href;
+    featurePlay.innerHTML = `<span aria-hidden="true">▶</span> ${TV_KIND[kind].action}`;
+  }
+  if (featureMore) {
+    featureMore.href = TV_KIND[kind].page;
+    featureMore.textContent = TV_KIND[kind].more;
+  }
+  if (!keepImage) featureImage?.parentElement?.classList.add("is-loading");
+
+  Promise.resolve(resolveItemDetails(entry.item, kind)).catch(() => null).then(async (details) => {
+    if (token !== tvHeroToken) return;
+    if (details?.overview && tvOverview && kind !== "saga") {
+      tvOverview.textContent = details.overview;
+      tvOverview.hidden = false;
+    }
+    if (keepImage) return;
+    if (details?.backdrop) { setTvHeroImage(details.backdrop, false, token); return; }
+    // Sin fondo horizontal: el poster entero a la derecha.
+    const poster = entry.poster || (entry.resolvePoster ? await Promise.resolve(entry.resolvePoster()).catch(() => null) : null);
+    if (token !== tvHeroToken) return;
+    if (poster) setTvHeroImage(optimizePosterUrl(poster), true, token);
+    else featureImage?.parentElement?.classList.remove("is-loading");
+  });
+}
+
+function initTvHero() {
+  if (!featureSection) return;
+  // El hero queda fijo detras y las filas se desplazan en su propio panel.
+  const main = featureSection.closest(".home-catalog-main");
+  if (main) main.before(featureSection);
+  tvOverview = document.createElement("p");
+  tvOverview.className = "home-feature-overview";
+  tvOverview.hidden = true;
+  featureDescription?.after(tvOverview);
+
+  const featured = getFeaturedMovie();
+  if (featured) {
+    showTvHero({
+      kind: "movie",
+      item: featured,
+      href: buildMoviePlayerUrl(featured),
+      title: featured.title,
+      poster: featured.poster && featured.poster !== "..." ? featured.poster : null,
+      featured: true,
+    }, { keepImage: true });
+  }
+
+  // Se espera a que el foco se quede quieto: al recorrer una fila rapido no
+  // se piden fondos de cada tarjeta por la que se pasa.
+  let timer = null;
+  document.addEventListener("focusin", (event) => {
+    const card = event.target instanceof Element ? event.target.closest(".home-rail .catalog-card") : null;
+    if (!card?.tvEntry || card.tvEntry === tvHeroEntry) return;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => showTvHero(card.tvEntry), 180);
+  });
 }
 
 renderMovies();
@@ -213,5 +369,14 @@ function runWhenNearViewport(node, callback) {
   observer.observe(node);
 }
 
-runWhenNearViewport(seriesGrid, renderSeries);
-runWhenNearViewport(sagasGrid, renderSagas);
+if (isTv) {
+  // En TV las filas van en un panel con su propio scroll y se pintan todas
+  // de entrada: el mando baja de fila en fila sin esperar a que carguen.
+  document.querySelector(".home-catalog-main")?.setAttribute("data-tv-scroller", "");
+  renderSeries();
+  renderSagas();
+  initTvHero();
+} else {
+  runWhenNearViewport(seriesGrid, renderSeries);
+  runWhenNearViewport(sagasGrid, renderSagas);
+}

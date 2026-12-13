@@ -55,6 +55,46 @@ export function getProviderSandbox(value) {
   return "allow-scripts allow-same-origin allow-presentation allow-forms";
 }
 
+// En TV no hay forma de pulsar el ▶ que está dentro de un iframe ajeno: el
+// mando solo llega a los botones de Colevana. YouTube y ok.ru aceptan
+// autoplay por la URL (probado en un Kalley Google TV, dic. 2026) y la APK
+// permite reproducir sin toque. Dailymotion ya arranca solo; uqload y Vimeos
+// ignoran el parámetro. Solo se añade sobre la ruta exacta del reproductor.
+export function withProviderAutoplay(value) {
+  try {
+    const url = new URL(value);
+    if (url.search || url.hash || url.username || url.password) return value;
+    const isYoutube = url.origin === "https://www.youtube-nocookie.com" && YOUTUBE_PLAYER.test(url.pathname);
+    const isOkru = url.origin === "https://ok.ru" && OKRU_PLAYER.test(url.pathname);
+    if (!isYoutube && !isOkru) return value;
+    url.search = "?autoplay=1";
+    return url.href;
+  } catch (_) {
+    return value;
+  }
+}
+
+// YouTube mostraba subtítulos automáticos encima del video (según el ajuste
+// del dispositivo). cc_load_policy=0 no basta: con enablejsapi=1 el
+// reproductor acepta la orden de descargar el módulo de subtítulos (ver
+// silenceYoutubeCaptions en player-page.js). Solo la ruta exacta del embed,
+// sin más parámetros que el autoplay de TV.
+export const YOUTUBE_EMBED_ORIGIN = "https://www.youtube-nocookie.com";
+export function withYoutubeCaptionsOff(value, origin) {
+  try {
+    const url = new URL(value);
+    if (url.origin !== YOUTUBE_EMBED_ORIGIN || !YOUTUBE_PLAYER.test(url.pathname)
+      || url.username || url.password || url.hash) return value;
+    if ([...url.searchParams.keys()].some((key) => key !== "autoplay")) return value;
+    url.searchParams.set("cc_load_policy", "0");
+    url.searchParams.set("enablejsapi", "1");
+    if (/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(origin || "")) url.searchParams.set("origin", origin);
+    return url.href;
+  } catch (_) {
+    return value;
+  }
+}
+
 export function buildProviderCandidates(info) {
   if (!info || !["movie", "episode"].includes(info.kind)) return [];
   const id = Number(info.tmdbId);

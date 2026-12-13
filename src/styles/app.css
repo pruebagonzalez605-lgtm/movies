@@ -3592,7 +3592,9 @@ html.tv-device #mediaSlot .plyr__video-wrapper {
 html.tv-device #mediaSlot.tv-controls-hidden .tv-playback-controls,
 html.tv-device #mediaSlot.tv-controls-hidden .plyr__controls,
 html.tv-device #mediaSlot.tv-controls-hidden .plyr__control--overlaid,
-html.tv-device #mediaSlot.tv-controls-hidden .episode-toggle-btn {
+html.tv-device #mediaSlot.tv-controls-hidden .episode-toggle-btn,
+html.tv-device #mediaSlot.tv-controls-hidden #playerExternalRetryLink,
+html.tv-device #mediaSlot.tv-controls-hidden .external-provider-notice {
   opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;
 }
 .external-provider-notice { display: none; }
@@ -3613,7 +3615,7 @@ html.tv-locked-fullscreen .catalog-modal.is-open { z-index: 10000; }
 html.tv-device .tv-playback-controls:not([hidden]) {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
   gap: 14px; position: absolute; bottom: 100px; left: 12%; right: 12%;
-  z-index: 35; padding: 14px; border-radius: 12px; background: rgba(0,0,0,.82);
+  z-index: 35; padding: 14px; border-radius: 12px; background: transparent;
 }
 .tv-playback-controls button {
   min-width: 120px; min-height: 60px; padding: 12px 22px;
@@ -3623,7 +3625,12 @@ html.tv-device .tv-playback-controls:not([hidden]) {
 .tv-playback-controls button:focus-visible, .tv-playback-controls button.tv-focus {
   outline: 4px solid #f6ce86; outline-offset: 4px; background: #5d482a;
 }
-.tv-playback-controls small { width: 100%; text-align: center; color: #ddd; font-size: 14px; }
+.tv-playback-controls small,
+.tv-playback-controls #tvSeekFeedback {
+  width: 100%; text-align: center; color: #eee; font-size: 14px;
+  text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 12px rgba(0,0,0,.8);
+}
+.tv-playback-controls #tvSeekFeedback:empty { display: none; }
 html.tv-device .plyr__control { min-width: 50px; min-height: 50px; }
 html.tv-device .plyr__controls { gap: 8px; padding-bottom: 20px; }
 
@@ -4128,8 +4135,6 @@ html.tv-device .catalog-main:not(.home-catalog-main) .catalog-grid { grid-templa
   .donation-prompt-qr { width: 128px; }
   .donation-prompt-copy p:last-child { font-size: 10px; }
 }
-.tv-exit-toast { position: fixed; left: 50%; bottom: 48px; z-index: 10050; padding: 14px 26px; border: 1px solid rgba(246, 211, 143, .6); border-radius: 999px; color: #fff; background: rgba(12, 12, 16, .94); font-size: 16px; font-weight: 700; opacity: 0; transform: translate(-50%, 12px); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
-.tv-exit-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 /* TV (viewport de 1600px): tamano de un aviso discreto en una esquina. */
 html.tv-device .donation-prompt {
   grid-template-columns: 150px minmax(0, 1fr);
@@ -4213,3 +4218,450 @@ html.tv-device .donor-board-header h2 { font-size: 40px; }
 html.tv-device .donor-board-header p, html.tv-device .donor-table td { font-size: 18px; }
 html.tv-device .donor-table th, html.tv-device .donor-board-kicker, html.tv-device .donor-board-note { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .donation-prompt { animation: none; } }
+
+/* Saltos de temporada en la ficha de una serie (útiles con el mando). */
+.catalog-season-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.catalog-season-jump button {
+  min-width: 52px; min-height: 40px; padding: 8px 14px; border: 1px solid #343b46;
+  border-radius: 8px; background: #20252d; color: #f2efe8; font: inherit; font-size: 15px;
+  font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .15s ease, border-color .15s ease;
+}
+.catalog-season-jump button:hover { background: #2a313b; border-color: #4a5260; }
+.catalog-season-jump button:focus-visible, .catalog-season-jump button.tv-focus {
+  outline: 3px solid #f6ce86; outline-offset: 2px; border-color: #e8bc72;
+}
+html.tv-device .catalog-season-jump button { min-width: 64px; min-height: 52px; font-size: 18px; }
+
+.catalog-back-to-top[hidden] { display: none !important; }
+
+/* Buscador visible en search.html (en TV la barra del encabezado está dentro del menú). */
+.search-page-form { display: flex; gap: 12px; margin-top: 24px; max-width: 640px; }
+.search-page-input {
+  flex: 1; min-width: 0; min-height: 48px; padding: 10px 16px; border: 1px solid #343b46;
+  border-radius: 10px; background: #0f1318; color: #f2efe8; font: inherit; font-size: 17px;
+}
+.search-page-input::placeholder { color: #8b919b; }
+.search-page-input:focus-visible, .search-page-input.tv-focus { outline: 3px solid #f6ce86; outline-offset: 2px; border-color: #e8bc72; }
+.search-page-submit {
+  min-height: 48px; padding: 10px 22px; border: 0; border-radius: 10px;
+  background: #e8bc72; color: #17130c; font: inherit; font-weight: 600; cursor: pointer;
+  transition: background-color .15s ease;
+}
+.search-page-submit:hover { background: #f1cb8a; }
+.search-page-submit:focus-visible, .search-page-submit.tv-focus { outline: 3px solid #f6ce86; outline-offset: 3px; }
+html.tv-device .search-page-input, html.tv-device .search-page-submit { min-height: 60px; font-size: 20px; }
+
+/* TV: la tarjeta enfocada crece; el scroll de la fila deja aire para que el
+   marco de foco no quede cortado contra el borde. */
+html.tv-device .home-rail .catalog-grid { scroll-padding-inline: 48px; }
+html.tv-device .catalog-card { scroll-margin-inline: 40px; scroll-margin-block: 64px; }
+.catalog-modal-dialog:focus { outline: none; }
+
+
+/* ==========================================================================
+   INTERFAZ DE TV "10-FOOT" (solo html.tv-device; celular y PC no cambian)
+   Viewport de 1600x900: margen seguro de 5 % (80x45), texto de 17px o mas
+   (≈20px a 1080p), foco con escala 1.1 y un solo foco visible a la vez.
+   ========================================================================== */
+.tv-rail, .catalog-modal-art { display: none; }
+
+html.tv-device {
+  --tv-safe-x: 80px;
+  --tv-safe-y: 45px;
+  --tv-content-x: 184px;
+  --tv-gold: #f6d38f;
+  --tv-ink: #15110a;
+  --tv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  scroll-padding-top: var(--tv-safe-y);
+}
+
+/* La cabecera y el menu ☰ dan paso a la barra lateral (no en el reproductor) */
+html.tv-device body:not([data-page="player"]) .site-header { display: none; }
+
+/* ---------- Barra lateral ---------- */
+html.tv-device .tv-rail {
+  position: fixed;
+  z-index: 90;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: 168px;
+  padding: var(--tv-safe-y) 0 var(--tv-safe-y) 72px;
+  background: linear-gradient(90deg, rgba(8,10,14,.94) 0%, rgba(8,10,14,.7) 64%, rgba(8,10,14,0) 100%);
+  transition: width .24s var(--tv-ease);
+}
+html.tv-device.tv-rail-open .tv-rail {
+  width: 392px;
+  background: linear-gradient(90deg, #0c0f14 78%, rgba(12,15,20,.94));
+  box-shadow: 32px 0 80px rgba(0,0,0,.55);
+}
+html.tv-device.tv-rail-open body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  background: rgba(4,5,8,.55);
+  pointer-events: none;
+}
+.tv-rail-brand { display: flex; align-items: center; gap: 14px; height: 64px; padding-left: 8px; }
+.tv-rail-brand img { width: 48px; height: 48px; }
+.tv-rail-wordmark {
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: .045em;
+  color: #f0c67c;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+html.tv-rail-open .tv-rail-wordmark { opacity: 1; }
+.tv-rail-items { display: flex; flex-direction: column; gap: 10px; margin: auto 0; }
+.tv-rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 64px;
+  height: 64px;
+  padding: 0 18px;
+  border-radius: 32px;
+  overflow: hidden;
+  color: #9aa1ab;
+  white-space: nowrap;
+  transform-origin: left center;
+  transition: width .24s var(--tv-ease), background-color .16s ease, color .16s ease, transform .18s var(--tv-ease);
+}
+.tv-rail-icon { display: flex; flex: 0 0 28px; }
+.tv-rail-label { font-size: 22px; font-weight: 600; opacity: 0; transition: opacity .16s ease; }
+html.tv-rail-open .tv-rail-item { width: 272px; }
+html.tv-rail-open .tv-rail-label { opacity: 1; }
+/* Seccion actual: icono dorado y una marca fina; el foco es la pastilla llena */
+.tv-rail-item[aria-current="page"] { color: var(--tv-gold); }
+.tv-rail-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 20px;
+  bottom: 20px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--tv-gold);
+}
+html.tv-device .tv-rail-item:focus-visible,
+html.tv-device .tv-rail-item.tv-focus {
+  outline: none;
+  color: var(--tv-ink);
+  background: var(--tv-gold);
+  transform: scale(1.1);
+}
+html.tv-device .tv-rail-item:focus-visible::before,
+html.tv-device .tv-rail-item.tv-focus::before { display: none; }
+
+/* ---------- Contenido de las paginas con barra ---------- */
+html.tv-device body:not([data-page="player"]):not([data-page="home"]) main {
+  width: auto;
+  max-width: none;
+  margin: 0 0 0 var(--tv-content-x);
+  padding: var(--tv-safe-y) var(--tv-safe-x) calc(var(--tv-safe-y) + 40px) 0;
+}
+html.tv-device .kick-gate-error { margin-left: var(--tv-content-x); }
+
+/* ---------- Tarjetas: foco 1.1 con aro dorado sobre la imagen ---------- */
+html.tv-device .catalog-card { transform-origin: center; transition: transform .18s var(--tv-ease); }
+html.tv-device .catalog-card:hover { transform: none; }
+html.tv-device .catalog-card:focus-visible,
+html.tv-device .catalog-card.tv-focus {
+  z-index: 2;
+  outline: none;
+  box-shadow: none;
+  transform: scale(1.1);
+}
+html.tv-device .catalog-card-art::after { border-radius: inherit; }
+html.tv-device .catalog-card:focus-visible .catalog-card-art,
+html.tv-device .catalog-card.tv-focus .catalog-card-art { box-shadow: 0 22px 44px -14px rgba(0,0,0,.85); }
+html.tv-device .catalog-card:focus-visible .catalog-card-art::after,
+html.tv-device .catalog-card.tv-focus .catalog-card-art::after { box-shadow: inset 0 0 0 4px var(--tv-gold); }
+html.tv-device .catalog-card-copy h3 { color: #c9ced6; font-size: 18px; }
+html.tv-device .catalog-card.tv-focus .catalog-card-copy h3,
+html.tv-device .catalog-card:focus-visible .catalog-card-copy h3 { color: #fff; }
+html.tv-device .catalog-card-code { display: none; }
+/* La serie abierta antes no debe parecer un segundo foco */
+html.tv-device .catalog-select-card.is-selected .catalog-card-art { box-shadow: none; }
+html.tv-device .card-genre-pill { font-size: 17px; line-height: 22px; }
+
+/* ---------- Inicio: hero fijo que sigue al foco + filas debajo ---------- */
+html.tv-device body[data-page="home"] { height: 100vh; overflow: hidden; }
+html.tv-device body[data-page="home"] .home-feature {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  min-height: 0;
+  height: 100vh;
+}
+html.tv-device body[data-page="home"] .home-feature-art {
+  inset: 0 0 auto auto;
+  width: 74vw;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  transition: opacity .32s ease;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(0deg, transparent 8%, #000 52%);
+  mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(0deg, transparent 8%, #000 52%);
+}
+html.tv-device body[data-page="home"] .home-feature-art.is-loading { opacity: 0; }
+html.tv-device body[data-page="home"] .home-feature.is-poster .home-feature-art {
+  inset: var(--tv-safe-y) var(--tv-safe-x) auto auto;
+  width: auto;
+  height: calc(50vh - var(--tv-safe-y) - 24px);
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html.tv-device body[data-page="home"] .home-feature::after {
+  background: linear-gradient(90deg, #080a0e 12%, rgba(8,10,14,.82) 36%, rgba(8,10,14,0) 66%),
+              linear-gradient(0deg, #080a0e 47%, rgba(8,10,14,0) 74%);
+}
+html.tv-device body[data-page="home"] .home-feature-content {
+  position: absolute;
+  left: var(--tv-content-x);
+  bottom: calc(50vh + 20px);
+  width: min(820px, 56vw);
+  padding: 0;
+}
+html.tv-device body[data-page="home"] .home-feature-kicker { color: #e3cc9f; font-size: 18px; font-weight: 600; }
+html.tv-device body[data-page="home"] .home-feature h1 {
+  display: -webkit-box;
+  max-width: none;
+  margin: 10px 0 12px;
+  overflow: hidden;
+  font-size: 56px;
+  line-height: 1.05;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+html.tv-device body[data-page="home"] .home-feature-description { max-width: none; margin: 0; color: #d4d8de; font-size: 20px; }
+.home-feature-overview { display: none; }
+html.tv-device body[data-page="home"] .home-feature-overview:not([hidden]) {
+  display: -webkit-box;
+  max-width: 720px;
+  margin: 10px 0 0;
+  overflow: hidden;
+  color: #aab0ba;
+  font-size: 20px;
+  line-height: 1.45;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+html.tv-device body[data-page="home"] .home-feature-actions { gap: 18px; margin-top: 22px; }
+html.tv-device body[data-page="home"] .home-feature-play,
+html.tv-device body[data-page="home"] .home-feature-more {
+  min-height: 60px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 30px;
+  color: #f6f5f1;
+  background: rgba(246,245,241,.12);
+  font-size: 20px;
+  transition: transform .18s var(--tv-ease), background-color .16s ease, color .16s ease;
+}
+html.tv-device body[data-page="home"] .home-feature-play.tv-focus,
+html.tv-device body[data-page="home"] .home-feature-play:focus-visible,
+html.tv-device body[data-page="home"] .home-feature-more.tv-focus,
+html.tv-device body[data-page="home"] .home-feature-more:focus-visible {
+  outline: none;
+  color: var(--tv-ink);
+  background: var(--tv-gold);
+  transform: scale(1.1);
+}
+html.tv-device body[data-page="home"] .home-catalog-main {
+  position: fixed;
+  z-index: 1;
+  inset: 50vh 0 0 0;
+  width: auto;
+  padding: 0 0 50vh;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+html.tv-device body[data-page="home"] .home-catalog-main::-webkit-scrollbar { display: none; }
+html.tv-device body[data-page="home"] .home-rail { max-width: none; margin: 0; padding: 0 0 0 var(--tv-content-x); }
+html.tv-device body[data-page="home"] .home-rail + .home-rail { margin-top: 8px; }
+html.tv-device body[data-page="home"] .home-rail-heading { margin: 0; padding-right: var(--tv-safe-x); }
+html.tv-device body[data-page="home"] .home-rail-heading h2 { margin: 0; font-size: 28px; }
+html.tv-device body[data-page="home"] .home-rail-eyebrow,
+html.tv-device body[data-page="home"] .home-rail-more { display: none; }
+html.tv-device body[data-page="home"] .home-rail .catalog-grid {
+  position: relative;
+  grid-auto-columns: 184px;
+  gap: 24px;
+  margin: 0 0 0 -16px;
+  padding: 22px var(--tv-safe-x) 24px 16px;
+  scroll-snap-type: none;
+  scroll-padding: 0;
+}
+html.tv-device body[data-page="home"] .home-rail .catalog-grid.is-pending { min-height: 360px; }
+html.tv-device body[data-page="home"] .home-rail .catalog-card { scroll-margin: 0; }
+html.tv-device body[data-page="home"] .home-rail .card-genre-pills { display: none; }
+/* Ultima tarjeta de cada fila: lleva a la seccion completa */
+.tv-more-card .catalog-card-art {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(246,245,241,.12);
+  background: linear-gradient(160deg, #1a1f27, #11151b);
+}
+.tv-more-card-arrow { color: var(--tv-gold, #f6d38f); font-size: 56px; line-height: 1; }
+
+/* ---------- Ficha de serie o saga a pantalla completa ---------- */
+html.tv-device .catalog-modal { align-items: stretch; padding: 0; background: #080a0e; backdrop-filter: none; }
+html.tv-device .catalog-modal-dialog {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  padding: var(--tv-safe-y) var(--tv-safe-x) calc(var(--tv-safe-y) + 32px);
+  border: 0;
+  border-radius: 0;
+  background: #080a0e;
+  box-shadow: none;
+  scrollbar-width: none;
+  scroll-padding: 120px 0 60px;
+}
+html.tv-device .catalog-modal-dialog::-webkit-scrollbar { display: none; }
+html.tv-device .catalog-modal-art {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: 72%;
+  aspect-ratio: 16 / 9;
+  opacity: 0;
+  transition: opacity .35s ease;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%), linear-gradient(0deg, transparent 12%, #000 62%);
+  mask-image: linear-gradient(90deg, transparent, #000 38%), linear-gradient(0deg, transparent 12%, #000 62%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+html.tv-device .catalog-modal-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(8,10,14,.7), rgba(8,10,14,0) 60%);
+}
+html.tv-device .catalog-modal-art.is-ready { opacity: 1; }
+html.tv-device .catalog-modal-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+html.tv-device .catalog-modal-art.is-poster {
+  top: var(--tv-safe-y);
+  right: var(--tv-safe-x);
+  width: auto;
+  height: 420px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html.tv-device .catalog-modal-art.is-poster::after { display: none; }
+html.tv-device .catalog-modal-close {
+  margin: 0;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 26px;
+  color: #f6f5f1;
+  background: rgba(246,245,241,.1);
+  font-size: 18px;
+  transition: transform .18s var(--tv-ease), background-color .16s ease, color .16s ease;
+}
+html.tv-device .catalog-modal-close::before { content: "\2190\00a0\00a0"; }
+html.tv-device .catalog-modal-close:focus-visible,
+html.tv-device .catalog-modal-close.tv-focus {
+  outline: none;
+  box-shadow: none;
+  color: var(--tv-ink);
+  background: var(--tv-gold);
+  transform: scale(1.1);
+}
+html.tv-device .catalog-modal-head { max-width: 780px; margin: 88px 0 32px; }
+html.tv-device .catalog-modal-head .catalog-kicker { color: #e3cc9f; font-size: 18px; font-weight: 600; }
+html.tv-device .catalog-modal-head h2 { margin: 12px 0 14px; font-size: 60px; line-height: 1.04; letter-spacing: -.03em; }
+html.tv-device .catalog-modal-head p {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #c9ced6;
+  font-size: 20px;
+  line-height: 1.5;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+html.tv-device .catalog-modal-content { gap: 28px; }
+html.tv-device .catalog-season-jump { gap: 14px; margin: 0; }
+html.tv-device .catalog-season-jump button { border: 0; border-radius: 26px; background: rgba(246,245,241,.1); transition: transform .18s var(--tv-ease); }
+html.tv-device .catalog-season-jump button:focus-visible,
+html.tv-device .catalog-season-jump button.tv-focus { outline: none; color: var(--tv-ink); background: var(--tv-gold); transform: scale(1.1); }
+html.tv-device .catalog-modal .catalog-season-title { margin: 0; color: #f6f5f1; font-size: 26px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+html.tv-device .catalog-modal .catalog-inline-grid:not(.catalog-inline-grid-posters) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 28px; }
+html.tv-device .catalog-modal .catalog-inline-grid-posters { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 32px 28px; }
+html.tv-device .catalog-modal .catalog-empty { color: #aab0ba; font-size: 20px; }
+html.tv-device .catalog-inline-card {
+  align-items: start;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  overflow: visible;
+  transform-origin: center top;
+  transition: transform .18s var(--tv-ease);
+}
+html.tv-device .catalog-inline-card:hover { transform: none; box-shadow: none; }
+html.tv-device .catalog-inline-thumb { min-height: 0; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; }
+html.tv-device .catalog-inline-thumb-poster { aspect-ratio: 2 / 3; border-bottom: 0; }
+html.tv-device .catalog-inline-card:focus-visible,
+html.tv-device .catalog-inline-card.tv-focus { z-index: 2; outline: none; transform: scale(1.1); }
+html.tv-device .catalog-inline-card:focus-visible .catalog-inline-thumb,
+html.tv-device .catalog-inline-card.tv-focus .catalog-inline-thumb { box-shadow: inset 0 0 0 4px var(--tv-gold), 0 22px 44px -14px rgba(0,0,0,.85); }
+html.tv-device .catalog-inline-card-poster .catalog-inline-copy { padding: 0; }
+html.tv-device .catalog-inline-copy { gap: 6px; }
+html.tv-device .catalog-inline-copy strong,
+html.tv-device .catalog-inline-card-poster strong { color: #e6e8eb; font-size: 20px; line-height: 1.25; -webkit-line-clamp: 2; }
+html.tv-device .catalog-inline-card.tv-focus .catalog-inline-copy strong { color: #fff; }
+html.tv-device .catalog-inline-copy span { color: #9aa1ab; font-size: 17px; line-height: 1.45; -webkit-line-clamp: 2; }
+html.tv-device .catalog-inline-index { height: 34px; padding: 0 12px; font-size: 16px; letter-spacing: .06em; }
+
+/* ---------- Paginas de catalogo y lectura: texto legible a distancia ---------- */
+html.tv-device .catalog-hero { min-height: 0; padding: 40px 48px; }
+html.tv-device .catalog-kicker { font-size: 18px; }
+html.tv-device .catalog-hero-copy h1 { font-size: 52px; }
+html.tv-device .catalog-hero-copy p { max-width: 640px; font-size: 20px; }
+html.tv-device .catalog-spotlight-card span { font-size: 17px; }
+html.tv-device .catalog-spotlight-card strong { font-size: 22px; }
+html.tv-device .catalog-spotlight-card { transition: transform .18s var(--tv-ease); }
+html.tv-device .catalog-spotlight-card.tv-focus,
+html.tv-device .catalog-spotlight-card:focus-visible { outline: 4px solid var(--tv-gold); outline-offset: 0; transform: scale(1.1); z-index: 2; }
+html.tv-device .carousel-label { font-size: 30px; }
+html.tv-device .genre-filter-status,
+html.tv-device .genre-clear-btn,
+html.tv-device .genre-chip-count { font-size: 17px; }
+html.tv-device .catalog-back-to-top { font-size: 18px; }
+html.tv-device .donor-table th,
+html.tv-device .donor-board-kicker,
+html.tv-device .donor-board-note { font-size: 17px; }
+html.tv-device .donation-prompt { width: 520px; }
+html.tv-device .donation-prompt-eyebrow { font-size: 17px; }
+html.tv-device .donation-prompt-copy h2 { font-size: 21px; }
+html.tv-device .donation-prompt-copy p:last-child { font-size: 17px; }
+html.tv-device .donation-prompt.is-tv::after { font-size: 17px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.tv-device .tv-rail,
+  html.tv-device .tv-rail-item,
+  html.tv-device .catalog-card,
+  html.tv-device .catalog-inline-card,
+  html.tv-device .home-feature-art { transition: none; }
+}

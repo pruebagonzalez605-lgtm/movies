@@ -54,8 +54,14 @@ document.addEventListener("keydown", (event) => {
 function addBackToTopButtons() {
   document.querySelectorAll(".catalog-section").forEach((section) => {
     // Ya tiene su boton (por ejemplo si esta funcion corre de nuevo
-    // porque el contenido de la seccion se termino de cargar).
-    if (section.querySelector(":scope > .catalog-back-to-top")) return;
+    // porque el contenido de la seccion se termino de cargar). Solo se ve
+    // si la seccion es larga: en una vacia era el unico boton y se llevaba
+    // el foco del mando.
+    const existing = section.querySelector(":scope > .catalog-back-to-top");
+    if (existing) {
+      existing.hidden = section.scrollHeight < window.innerHeight * 1.5;
+      return;
+    }
 
     const button = document.createElement("button");
     button.type = "button";
@@ -67,6 +73,7 @@ function addBackToTopButtons() {
     });
 
     section.appendChild(button);
+    button.hidden = section.scrollHeight < window.innerHeight * 1.5;
   });
 }
 
@@ -102,5 +109,5 @@ import("./shared/device.js")
 // El aviso de donaciones vive solo en las paginas de menu. player.html
 // comparte la navegacion, pero deliberadamente no carga este componente.
 if (document.body?.dataset.page && !["player", "aportes"].includes(document.body.dataset.page)) {
-  import("./shared/donation-prompt.js?v=20261212-0324").catch(() => {});
+  import("./shared/donation-prompt.js?v=20261213-1717").catch(() => {});
 }

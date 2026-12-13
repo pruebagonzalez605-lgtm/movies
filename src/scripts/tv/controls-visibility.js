@@ -1,4 +1,4 @@
-export function createControlsVisibility({ slot, getVideo, getPlayer, isBlocked,
+export function createControlsVisibility({ slot, getVideo, getPlayer, isBlocked, onHide,
   delay = 4000, setTimer = setTimeout, clearTimer = clearTimeout }) {
   let timer = null;
   const cancel = () => { if (timer !== null) clearTimer(timer); timer = null; };
@@ -21,6 +21,7 @@ export function createControlsVisibility({ slot, getVideo, getPlayer, isBlocked,
     slot.classList.add('tv-controls-hidden');
     getPlayer()?.toggleControls?.(false);
     if (video && !getPlayer()) video.controls = false;
+    onHide?.();
     return true;
   };
   const show = () => {
