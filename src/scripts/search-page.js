@@ -6,7 +6,7 @@ let catalogDataPromise = null;
 
 function loadCatalogData() {
   if (!catalogDataPromise) {
-    catalogDataPromise = import("./shared/catalog-data.js?v=20261213-1717")
+    catalogDataPromise = import("./shared/catalog-data.js?v=20261213-1757")
       .catch((error) => {
         catalogDataPromise = null;
         throw error;
@@ -112,13 +112,13 @@ function renderResults() {
   if (genreFilter) {
     const name = state.selected ? GENRE_BY_ID[state.selected]?.name : null;
     genreFilter.setStatus(
-      name ? `${visible.length} en ${name}` : `${state.results.length} resultados`
+      name ? `${visible.length} en ${name}` : `${state.results.length} resultado${state.results.length === 1 ? "" : "s"}`
     );
   }
 
   countNode.textContent = state.selected
-    ? `${visible.length} de ${state.results.length} resultados`
-    : `${state.results.length} resultados encontrados`;
+    ? `${visible.length} de ${state.results.length} resultado${state.results.length === 1 ? "" : "s"}`
+    : state.results.length === 1 ? "1 resultado encontrado" : `${state.results.length} resultados encontrados`;
 }
 
 /** Resuelve los generos de los resultados y muestra el filtro si vale la pena */

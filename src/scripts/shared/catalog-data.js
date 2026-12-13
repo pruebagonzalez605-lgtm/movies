@@ -1,4 +1,4 @@
-import { MOVIES } from "../data/movies.js?v=20261213-1717";
+import { MOVIES } from "../data/movies.js?v=20261213-1757";
 import {
   GENRE_DEFINITIONS,
   GENRE_BY_ID,
@@ -15,7 +15,7 @@ let tmdbServicePromise = null;
 
 function loadTmdbService() {
   if (!tmdbServicePromise) {
-    tmdbServicePromise = import("../services/tmdb.js?v=20261213-1717")
+    tmdbServicePromise = import("../services/tmdb.js?v=20261213-1757")
       .catch((error) => {
         tmdbServicePromise = null;
         throw error;
@@ -26,7 +26,7 @@ function loadTmdbService() {
 
 function loadSeriesData() {
   if (!seriesDataPromise) {
-    seriesDataPromise = import("../data/series.js?v=20261213-1717")
+    seriesDataPromise = import("../data/series.js?v=20261213-1757")
       .then((module) => module.SERIES)
       .catch((error) => {
         seriesDataPromise = null;
@@ -438,7 +438,7 @@ export async function searchSite(query, options = {}) {
     pushResult({
       kind: "series",
       title: serie.title,
-      subtitle: `${serie.seasons.length} temporadas`,
+      subtitle: `${serie.seasons.length} temporada${serie.seasons.length === 1 ? "" : "s"}`,
       description: "Abrir esta serie y explorar sus capitulos.",
       href: `./series.html?item=${encodeURIComponent(slugify(serie.title))}`,
       poster: serie.poster || null,

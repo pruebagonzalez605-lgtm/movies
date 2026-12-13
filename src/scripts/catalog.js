@@ -16,7 +16,7 @@ import {
   optimizePosterUrl,
   slugify,
   resolveItemDetails,
-} from "./shared/catalog-data.js?v=20261213-1717";
+} from "./shared/catalog-data.js?v=20261213-1757";
 import { GENRE_BY_ID } from "./config/genres.js";
 import { initKickAuthUI } from "./shared/kick-auth-ui.js";
 import { isTvDevice } from "./shared/device.js";
@@ -319,7 +319,7 @@ function createSeriesCard(serie, posterUrl) {
       <span class="catalog-card-code">Serie</span>
       <h3>${serie.title}</h3>
       ${genrePills}
-      <p>${serie.seasons.length} temporadas disponibles para explorar antes de reproducir.</p>
+      <p>${serie.seasons.length} temporada${serie.seasons.length === 1 ? "" : "s"} para explorar antes de reproducir.</p>
     </div>
   `;
   applyPosterImage(card.querySelector(".catalog-card-art"), posterUrl, serie.gradient || ["#1c1c22", "#141419"], {
@@ -634,7 +634,7 @@ async function renderSeriesPage() {
     title: "Una historia más, un episodio más",
     intro: "Encuentra tu serie y elige exactamente la temporada y el episodio que quieres ver.",
     spotlight: series.slice(0, 3).map((serie, index) => ({
-      label: `${serie.seasons.length} temporadas`,
+      label: `${serie.seasons.length} temporada${serie.seasons.length === 1 ? "" : "s"}`,
       title: serie.title,
       href: `./series.html?item=${encodeURIComponent(slugify(serie.title))}`,
       poster: posters[index],
