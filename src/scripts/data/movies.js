@@ -2926,4 +2926,16 @@ export const MOVIES = [
     poster: "https://image.tmdb.org/t/p/w500/giMrFIX4wyAY93oQ8jmARlwMqOH.jpg",
     src: "youtube:8HgoIk9IEok",
   },
+  {
+    code: "244",
+    title: "Gigantes de acero",
+    addedAt: "2026-12-14",
+    genre: "accion",
+    tmdbTitle: "Real Steel",
+    tmdbId: 39254,
+    tmdbYear: 2011,
+    gradient: ["#0a141f", "#1a5a8a"],
+    poster: "https://image.tmdb.org/t/p/w500/2iYS1XVm8vh5vokZhO3N4dtgODn.jpg",
+    src: "",
+  },
 ];
