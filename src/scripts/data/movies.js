@@ -2938,4 +2938,16 @@ export const MOVIES = [
     poster: "https://image.tmdb.org/t/p/w500/2iYS1XVm8vh5vokZhO3N4dtgODn.jpg",
     src: "",
   },
+  {
+    code: "245",
+    title: "Cómo perder a un hombre en 10 días",
+    addedAt: "2026-12-15",
+    genre: "comedia",
+    tmdbTitle: "How to Lose a Guy in 10 Days",
+    tmdbId: 9919,
+    tmdbYear: 2003,
+    gradient: ["#2a0a1a", "#c2507a"],
+    poster: "https://image.tmdb.org/t/p/w500/xvfNVkpL7SJPt2WNyDp3Xoh3BTK.jpg",
+    src: "",
+  },
 ];
