@@ -6,7 +6,7 @@ let catalogDataPromise = null;
 
 function loadCatalogData() {
   if (!catalogDataPromise) {
-    catalogDataPromise = import("./shared/catalog-data.js?v=20261213-1757")
+    catalogDataPromise = import("./shared/catalog-data.js?v=20261216-1346")
       .catch((error) => {
         catalogDataPromise = null;
         throw error;
@@ -164,7 +164,7 @@ async function init() {
 
   if (!query) {
     titleNode.textContent = "Busca en tu cartelera";
-    introNode.textContent = "Encuentra peliculas, series, sagas o capitulos desde un solo lugar.";
+    introNode.textContent = "Encuentra películas, series, sagas o capítulos desde un solo lugar.";
     countNode.textContent = "Escribe arriba qué quieres ver.";
     resultsNode.innerHTML = "";
     if (genreFilter) genreFilter.element.hidden = true;
@@ -172,7 +172,7 @@ async function init() {
   }
 
   titleNode.textContent = `Resultados para "${query}"`;
-  introNode.textContent = "Tu buscador revisa peliculas, series, sagas y episodios disponibles dentro del sitio.";
+  introNode.textContent = "Tu buscador revisa películas, series, sagas y episodios disponibles dentro del sitio.";
   countNode.textContent = "Buscando...";
 
   const { searchSite, searchEpisodes } = await loadCatalogData();

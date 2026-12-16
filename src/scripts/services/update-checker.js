@@ -99,8 +99,8 @@ function buildModal(remoteVersion, downloadUrl) {
     <div class="catalog-modal-dialog tv-app-prompt-dialog" role="dialog" aria-modal="true" aria-labelledby="updateAppPromptTitle">
       <button type="button" class="catalog-modal-close" data-update-prompt-dismiss>Cerrar</button>
       <div class="catalog-modal-head">
-        <h2 id="updateAppPromptTitle">Hay una actualizacion disponible</h2>
-        <p>Salio una nueva version de Colevana TV (${remoteVersion}). Actualiza para tener las ultimas mejoras y correcciones.</p>
+        <h2 id="updateAppPromptTitle">Hay una actualización disponible</h2>
+        <p>Salió una nueva versión de Colevana TV (${remoteVersion}). Actualiza para tener las últimas mejoras y correcciones.</p>
       </div>
       <div class="catalog-modal-content">
         <div class="tv-app-prompt-actions">
@@ -108,7 +108,7 @@ function buildModal(remoteVersion, downloadUrl) {
             Actualizar ahora
           </a>
           <button type="button" class="catalog-link catalog-link-ghost" data-update-prompt-dismiss>
-            Recordarme despues
+            Recordarme después
           </button>
         </div>
         <p class="tv-app-prompt-hint">Se va a abrir el navegador o tu gestor de descargas para instalar el nuevo APK. Si tu TV bloquea la instalacion, activa "Origenes desconocidos" en Ajustes antes de abrir el archivo descargado.</p>

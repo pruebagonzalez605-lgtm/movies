@@ -1,4 +1,4 @@
-import { MOVIES } from "../data/movies.js?v=20261213-1757";
+import { MOVIES } from "../data/movies.js?v=20261216-1346";
 import {
   GENRE_DEFINITIONS,
   GENRE_BY_ID,
@@ -15,7 +15,7 @@ let tmdbServicePromise = null;
 
 function loadTmdbService() {
   if (!tmdbServicePromise) {
-    tmdbServicePromise = import("../services/tmdb.js?v=20261213-1757")
+    tmdbServicePromise = import("../services/tmdb.js?v=20261216-1346")
       .catch((error) => {
         tmdbServicePromise = null;
         throw error;
@@ -26,7 +26,7 @@ function loadTmdbService() {
 
 function loadSeriesData() {
   if (!seriesDataPromise) {
-    seriesDataPromise = import("../data/series.js?v=20261213-1757")
+    seriesDataPromise = import("../data/series.js?v=20261216-1346")
       .then((module) => module.SERIES)
       .catch((error) => {
         seriesDataPromise = null;
@@ -413,8 +413,8 @@ export async function searchSite(query, options = {}) {
     pushResult({
       kind: "movie",
       title: movie.title,
-      subtitle: movie.saga ? `Saga ${movie.saga}` : "Pelicula",
-      description: "Abrir esta pelicula en el reproductor.",
+      subtitle: movie.saga ? `Saga ${movie.saga}` : "Película",
+      description: "Abrir esta película en el reproductor.",
       href: buildMoviePlayerUrl(movie),
       poster: movie.poster && movie.poster !== "..." ? movie.poster : null,
       gradient: movie.gradient || ["#1c1c22", "#141419"],
@@ -439,7 +439,7 @@ export async function searchSite(query, options = {}) {
       kind: "series",
       title: serie.title,
       subtitle: `${serie.seasons.length} temporada${serie.seasons.length === 1 ? "" : "s"}`,
-      description: "Abrir esta serie y explorar sus capitulos.",
+      description: "Abrir esta serie y explorar sus capítulos.",
       href: `./series.html?item=${encodeURIComponent(slugify(serie.title))}`,
       poster: serie.poster || null,
       gradient: serie.gradient || ["#1c1c22", "#141419"],
@@ -456,8 +456,8 @@ export async function searchSite(query, options = {}) {
     pushResult({
       kind: "saga",
       title: saga.name,
-      subtitle: `${saga.movies.length} peliculas`,
-      description: "Abrir esta saga y elegir una pelicula.",
+      subtitle: `${saga.movies.length} ${saga.movies.length === 1 ? "película" : "películas"}`,
+      description: "Abrir esta saga y elegir una película.",
       href: `./sagas.html?item=${encodeURIComponent(saga.slug)}`,
       poster: saga.poster && saga.poster !== "..." ? saga.poster : null,
       gradient: saga.gradient || ["#1c1c22", "#141419"],

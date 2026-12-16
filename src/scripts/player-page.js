@@ -1,5 +1,5 @@
 import { resolveMediaUrl, MEDIA_CONFIG } from "./config/media.js";
-import { tmdbFindTvId, tmdbGetImdbId } from "./services/tmdb.js?v=20261213-1757";
+import { tmdbFindTvId, tmdbGetImdbId } from "./services/tmdb.js?v=20261216-1346";
 import {
   buildEpisodePlayerUrl,
   buildMoviePlayerUrl,
@@ -10,13 +10,13 @@ import {
   resolveMovieCardPoster,
   resolveSeriesCardPoster,
   slugify,
-} from "./shared/catalog-data.js?v=20261213-1757";
+} from "./shared/catalog-data.js?v=20261216-1346";
 import { getKickSession, initKickAuthUI, COMMUNITY_API, communityAuthHeaders } from "./shared/kick-auth-ui.js";
 import { isTvDevice, isNativeAppShell } from "./shared/device.js";
 import { remoteKey, seekVideo } from "./tv/media-controls.js";
-import { createControlsVisibility } from "./tv/controls-visibility.js?v=20261213-1757";
+import { createControlsVisibility } from "./tv/controls-visibility.js?v=20261216-1346";
 import { externalEmbedUrl, EXTERNAL_AD_NOTICE } from "./services/external-playback.js";
-import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, buildEmbed69Url, mergeProviderCandidates, getProviderSandbox, withProviderAutoplay, withYoutubeCaptionsOff, YOUTUBE_EMBED_ORIGIN } from "./services/external-providers.js?v=20261213-1757";
+import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, buildEmbed69Url, mergeProviderCandidates, getProviderSandbox, withProviderAutoplay, withYoutubeCaptionsOff, YOUTUBE_EMBED_ORIGIN } from "./services/external-providers.js?v=20261216-1346";
 
 const MIN_RESUME_SECONDS = 3;
 const END_PROGRESS_MARGIN_SECONDS = 15;
@@ -1168,7 +1168,7 @@ function createStoryCard({ href, poster, gradient, code, title, description, act
 async function mountPlayer({ media, title, subtitle, poster, gradient, meta, backHref, contentKey, relatedHtml, collectionTitle, relatedVariant = "default" }) {
   document.title = title ? `${title} - Player` : "Player";
   dom.backLink.href = backHref;
-  dom.backLink.textContent = "Volver al catalogo";
+  dom.backLink.textContent = "Volver al catálogo";
   dom.related.innerHTML = relatedHtml;
   dom.related.classList.toggle("player-story-grid--episodes", relatedVariant === "episode");
   dom.collectionTitle.textContent = collectionTitle;
@@ -1311,7 +1311,7 @@ async function renderMoviePlayer(movie) {
       gradient: item.gradient || ["#1c1c22", "#141419"],
       code: item.code || "Movie",
       title: item.title,
-      description: item.saga ? `Saga ${item.saga}` : "Otra pelicula disponible en tu cartelera.",
+      description: item.saga ? `Saga ${item.saga}` : "Otra película disponible en tu cartelera.",
       active: item.title === movie.title,
     }))
     .join("");
@@ -1319,14 +1319,14 @@ async function renderMoviePlayer(movie) {
   await mountPlayer({
     media: movie,
     title: movie.title,
-    subtitle: movie.saga ? `Saga: ${movie.saga}` : "Pelicula seleccionada desde el catalogo",
+    subtitle: movie.saga ? `Saga: ${movie.saga}` : "Película seleccionada desde el catálogo",
     poster,
     gradient: movie.gradient || ["#1c1c22", "#141419"],
-    meta: ["Movie", movie.code ? `Codigo ${movie.code}` : "Seleccion actual", movie.saga || "Vista individual"],
+    meta: ["Movie", movie.code ? `Código ${movie.code}` : "Selección actual", movie.saga || "Vista individual"],
     backHref: "./movies.html",
     contentKey: `movie:${slugify(movie.title)}`,
     relatedHtml: relatedMovies,
-    collectionTitle: movie.saga ? `Peliculas de ${movie.saga}` : "Seguir explorando",
+    collectionTitle: movie.saga ? `Películas de ${movie.saga}` : "Seguir explorando",
   });
 }
 
@@ -1585,7 +1585,7 @@ async function renderEpisodePlayer(serie, seasonNumber, episodeNumber) {
     backHref: "./series.html",
     contentKey: `series:${slugify(serie.title)}:s${seasonNumber}:e${episodeNumber}`,
     relatedHtml: relatedEpisodes,
-    collectionTitle: `Capitulos de la temporada ${seasonNumber}`,
+    collectionTitle: `Capítulos de la temporada ${seasonNumber}`,
     relatedVariant: "episode",
   });
 }
@@ -2162,7 +2162,7 @@ async function init() {
     throw new Error("missing_query");
   } catch {
     document.title = "Contenido no encontrado - Player";
-    dom.status.textContent = "Contenido no encontrado. Revisa el enlace y vuelve al catalogo.";
+    dom.status.textContent = "Contenido no encontrado. Revisa el enlace y vuelve al catálogo.";
     dom.related.innerHTML = `
       ${createStoryCard({
       href: "./movies.html",
@@ -2170,7 +2170,7 @@ async function init() {
       gradient: ["#3d2b10", "#8a6f2f"],
       code: "01",
       title: "Volver a Movies",
-      description: "Explorar peliculas disponibles.",
+      description: "Explorar películas disponibles.",
     })}
       ${createStoryCard({
       href: "./series.html",

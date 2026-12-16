@@ -40,7 +40,7 @@ function buildModal() {
       <button type="button" class="catalog-modal-close" data-tv-prompt-dismiss>Cerrar</button>
       <div class="catalog-modal-head">
         <h2 id="tvAppPromptTitle">Mira Colevana con la app para TV</h2>
-        <p>Descarga la app de Colevana para una experiencia optimizada en tu televisor: navegacion mas fluida con el control remoto y arranque mas rapido.</p>
+        <p>Descarga la app de Colevana para una experiencia optimizada en tu televisor: navegación más fluida con el control remoto y arranque más rápido.</p>
       </div>
       <div class="catalog-modal-content">
         <div class="tv-app-prompt-actions">

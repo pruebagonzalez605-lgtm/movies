@@ -16,7 +16,7 @@ import {
   optimizePosterUrl,
   slugify,
   resolveItemDetails,
-} from "./shared/catalog-data.js?v=20261213-1757";
+} from "./shared/catalog-data.js?v=20261216-1346";
 import { GENRE_BY_ID } from "./config/genres.js";
 import { initKickAuthUI } from "./shared/kick-auth-ui.js";
 import { isTvDevice } from "./shared/device.js";
@@ -156,7 +156,7 @@ function ensureCatalogModal() {
       <div class="catalog-modal-art" aria-hidden="true"><img alt="" decoding="async"></div>
       <button class="catalog-modal-close" type="button" aria-label="Cerrar modal">Cerrar</button>
       <div class="catalog-modal-head">
-        <span class="catalog-kicker" data-modal-kicker>Seleccion</span>
+        <span class="catalog-kicker" data-modal-kicker>Selección</span>
         <h2 id="catalogModalTitle" data-modal-title>Explorar</h2>
         <p data-modal-intro>Selecciona el contenido que quieres abrir.</p>
       </div>
@@ -539,7 +539,7 @@ function openSagaModal(saga, { fromUrl = false } = {}) {
   openCatalogModal({
     kicker: isTv ? `Saga · ${saga.movies.length} ${saga.movies.length === 1 ? "película" : "películas"}` : "Saga",
     title: saga.name,
-    intro: "Selecciona la pelicula de la franquicia que quieres abrir.",
+    intro: "Selecciona la película de la franquicia que quieres abrir.",
     tv: { item: saga, kind: "saga", resolvePoster: () => resolveSagaCardPoster(saga) },
     fromUrl,
     buildContent(content) {
@@ -574,7 +574,7 @@ function createSagaCard(saga, posterUrl) {
       <span class="catalog-card-code">Saga</span>
       <h3>${saga.name}</h3>
       ${genrePills}
-      <p>${saga.movies.length} peliculas agrupadas en una sola vista.</p>
+      <p>${saga.movies.length} películas agrupadas en una sola vista.</p>
     </div>
   `;
   applyPosterImage(card.querySelector(".catalog-card-art"), posterUrl, saga.gradient, {
@@ -667,7 +667,7 @@ async function renderSagasPage() {
   const sagaPosters = sagas.map((saga) => saga.poster || null);
 
   const sagaSpotlight = sagas.slice(0, 3).map((saga, index) => ({
-    label: `${saga.movies.length} peliculas`,
+    label: `${saga.movies.length} ${saga.movies.length === 1 ? "película" : "películas"}`,
     title: saga.name,
     href: `./sagas.html?item=${encodeURIComponent(saga.slug)}`,
     poster: sagaPosters[index],

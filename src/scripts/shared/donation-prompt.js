@@ -74,12 +74,12 @@ if (document.body?.dataset.page !== "aportes" && now - readTimestamp(DISMISSED_K
     writeTimestamp(DISMISSED_KEY, Date.now());
   };
   prompt.querySelector(".donation-prompt-close").addEventListener("click", close);
-  document.body.append(prompt);
 
   // En TV no hay mouse y el aviso tapa parte de la pantalla: se cierra solo
   // a los pocos segundos (y con Atras, ver spatial-nav.js). Se oculta sin
   // guardarlo como descartado para que vuelva a salir en otra visita.
-  if (document.documentElement.classList.contains("tv-device")) {
+  const isTv = document.documentElement.classList.contains("tv-device");
+  if (isTv) {
     prompt.classList.add("is-tv");
     window.setTimeout(() => {
       if (!prompt.isConnected) return;
@@ -89,7 +89,7 @@ if (document.body?.dataset.page !== "aportes" && now - readTimestamp(DISMISSED_K
   }
 
   // Los aportes llegan del Worker; la rotación empieza cuando estén listos.
-  loadDonors().then((donorRecords) => {
+  const startRotation = () => loadDonors().then((donorRecords) => {
     if (!donorRecords.length || !prompt.isConnected) return;
     let donorIndex = 0;
     let showingDonor = false;
@@ -104,4 +104,29 @@ if (document.body?.dataset.page !== "aportes" && now - readTimestamp(DISMISSED_K
       showingDonor = !showingDonor;
     }, ROTATE_MS);
   });
+
+  const show = () => {
+    if (prompt.isConnected) return;
+    document.body.append(prompt);
+    startRotation();
+  };
+
+  // En la web el aviso no aparece apenas carga la página: en celular tapaba
+  // casi toda la primera fila. Sale cuando la persona ya bajó más de media
+  // pantalla, o a los 20 s en páginas tan cortas que no se pueden bajar.
+  if (isTv) {
+    show();
+  } else {
+    const onScroll = () => {
+      if (window.scrollY < window.innerHeight * 0.6) return;
+      window.removeEventListener("scroll", onScroll);
+      show();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.setTimeout(() => {
+      if (document.documentElement.scrollHeight > window.innerHeight * 1.2) return;
+      window.removeEventListener("scroll", onScroll);
+      show();
+    }, 20000);
+  }
 }

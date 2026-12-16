@@ -116,7 +116,7 @@ export function initKickAuthUI({ onChange } = {}) {
 
   const redirectResult = consumeAuthRedirect();
   if (redirectResult.error) {
-    showKickGate("No se pudo iniciar sesion con Kick. Proba de nuevo.");
+    showKickGate("No se pudo iniciar sesión con Kick. Prueba de nuevo.");
     return null;
   }
 
