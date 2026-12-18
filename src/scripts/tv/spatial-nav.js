@@ -12,7 +12,7 @@
  */
 
 import { remoteKey } from "./media-controls.js";
-import { createLaunchMemory, createRowMemory } from "./focus-memory.js?v=20261216-1346";
+import { createLaunchMemory, createRowMemory } from "./focus-memory.js?v=20261218-0314";
 
 const FOCUSABLE_SELECTOR = [
   "a[href]",

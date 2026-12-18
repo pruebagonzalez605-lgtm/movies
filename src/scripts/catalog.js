@@ -16,7 +16,7 @@ import {
   optimizePosterUrl,
   slugify,
   resolveItemDetails,
-} from "./shared/catalog-data.js?v=20261216-1346";
+} from "./shared/catalog-data.js?v=20261218-0314";
 import { GENRE_BY_ID } from "./config/genres.js";
 import { initKickAuthUI } from "./shared/kick-auth-ui.js";
 import { isTvDevice } from "./shared/device.js";
@@ -500,7 +500,15 @@ function openSeriesModal(serie, { fromUrl = false } = {}) {
           button.addEventListener("click", () => {
             const block = blocks[index];
             if (!block) return;
-            block.scrollIntoView({ block: "start", behavior: "smooth" });
+            const reduced = !isTv && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            block.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+            // Web: el titulo queda claro un momento para ubicar donde se llego.
+            if (!isTv) {
+              block.querySelector(".catalog-season-title")?.animate?.(
+                [{ color: "#f6f5f1" }, { color: "#f6f5f1", offset: 0.6 }, {}],
+                { duration: 1400, easing: "ease-out" }
+              );
+            }
             const first = block.querySelector(".catalog-inline-card");
             if (first) first.focus({ preventScroll: true });
           });
@@ -527,6 +535,7 @@ function openSeriesModal(serie, { fromUrl = false } = {}) {
           episodes.forEach((episode, episodeIndex) => {
             grid.appendChild(createEpisodeLink(serie, season.season, episode, episodeIndex));
           });
+          grid.classList.add("is-loaded");
         });
       });
     },

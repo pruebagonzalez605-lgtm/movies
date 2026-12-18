@@ -4255,6 +4255,57 @@ html.tv-device .home-rail .catalog-grid { scroll-padding-inline: 48px; }
 html.tv-device .catalog-card { scroll-margin-inline: 40px; scroll-margin-block: 64px; }
 .catalog-modal-dialog:focus { outline: none; }
 
+/* Transiciones de la web (celular y PC). La TV queda igual: su hardware es
+   lento. Solo se animan opacity y transform. `allow-discrete` deja ver la
+   salida antes del display: none; un navegador sin soporte descarta la
+   transicion y todo abre y cierra al instante, como antes. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.tv-device) .catalog-modal {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s ease-out, display .15s allow-discrete;
+  }
+  html:not(.tv-device) .catalog-modal .catalog-modal-dialog {
+    transform: translateY(8px) scale(.985);
+    transition: transform .15s ease-out;
+  }
+  html:not(.tv-device) .catalog-modal.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity .22s cubic-bezier(0.22, 1, 0.36, 1), display .22s allow-discrete;
+  }
+  html:not(.tv-device) .catalog-modal.is-open .catalog-modal-dialog {
+    transform: none;
+    transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @starting-style {
+    html:not(.tv-device) .catalog-modal.is-open { opacity: 0; }
+    html:not(.tv-device) .catalog-modal.is-open .catalog-modal-dialog { transform: translateY(16px) scale(.97); }
+  }
+
+  html:not(.tv-device) .catalog-inline-grid.is-loaded { animation: episodes-in .22s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes episodes-in { from { opacity: 0; transform: translateY(6px); } }
+}
+
+@media (max-width: 1100px) and (prefers-reduced-motion: no-preference) {
+  html:not(.tv-device) .site-nav {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px) scale(.98);
+    transform-origin: top right;
+    transition: opacity .12s ease-out, transform .12s ease-out, display .12s allow-discrete;
+  }
+  html:not(.tv-device) .site-nav.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    transition: opacity .18s cubic-bezier(0.22, 1, 0.36, 1), transform .18s cubic-bezier(0.22, 1, 0.36, 1), display .18s allow-discrete;
+  }
+  @starting-style {
+    html:not(.tv-device) .site-nav.is-open { opacity: 0; transform: translateY(-8px) scale(.97); }
+  }
+}
+
 
 /* ==========================================================================
    INTERFAZ DE TV "10-FOOT" (solo html.tv-device; celular y PC no cambian)
