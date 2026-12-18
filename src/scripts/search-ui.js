@@ -2,7 +2,7 @@ let searchModulePromise = null;
 
 function loadSearchModule() {
   if (!searchModulePromise) {
-    searchModulePromise = import("./shared/catalog-data.js?v=20261218-0314")
+    searchModulePromise = import("./shared/catalog-data.js?v=20261218-0354")
       .catch((error) => {
         searchModulePromise = null;
         throw error;

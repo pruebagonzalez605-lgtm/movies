@@ -16,7 +16,7 @@ import {
   optimizePosterUrl,
   slugify,
   resolveItemDetails,
-} from "./shared/catalog-data.js?v=20261218-0314";
+} from "./shared/catalog-data.js?v=20261218-0354";
 import { GENRE_BY_ID } from "./config/genres.js";
 import { initKickAuthUI } from "./shared/kick-auth-ui.js";
 import { isTvDevice } from "./shared/device.js";
@@ -529,7 +529,7 @@ function openSeriesModal(serie, { fromUrl = false } = {}) {
         ensureSeasonEpisodes(serie, season).then((episodes) => {
           grid.innerHTML = "";
           if (!episodes.length) {
-            grid.innerHTML = '<div class="catalog-empty">Proximamente.</div>';
+            grid.innerHTML = '<div class="catalog-empty">Próximamente.</div>';
             return;
           }
           episodes.forEach((episode, episodeIndex) => {

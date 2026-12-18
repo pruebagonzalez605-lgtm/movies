@@ -1,5 +1,5 @@
 import { resolveMediaUrl, MEDIA_CONFIG } from "./config/media.js";
-import { tmdbFindTvId, tmdbGetImdbId } from "./services/tmdb.js?v=20261218-0314";
+import { tmdbFindTvId, tmdbGetImdbId } from "./services/tmdb.js?v=20261218-0354";
 import {
   buildEpisodePlayerUrl,
   buildMoviePlayerUrl,
@@ -10,13 +10,13 @@ import {
   resolveMovieCardPoster,
   resolveSeriesCardPoster,
   slugify,
-} from "./shared/catalog-data.js?v=20261218-0314";
+} from "./shared/catalog-data.js?v=20261218-0354";
 import { getKickSession, initKickAuthUI, COMMUNITY_API, communityAuthHeaders } from "./shared/kick-auth-ui.js";
 import { isTvDevice, isNativeAppShell } from "./shared/device.js";
 import { remoteKey, seekVideo } from "./tv/media-controls.js";
-import { createControlsVisibility } from "./tv/controls-visibility.js?v=20261218-0314";
+import { createControlsVisibility } from "./tv/controls-visibility.js?v=20261218-0354";
 import { externalEmbedUrl, EXTERNAL_AD_NOTICE } from "./services/external-playback.js";
-import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, buildEmbed69Url, mergeProviderCandidates, getProviderSandbox, withProviderAutoplay, withYoutubeCaptionsOff, YOUTUBE_EMBED_ORIGIN } from "./services/external-providers.js?v=20261218-0314";
+import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, buildEmbed69Url, mergeProviderCandidates, getProviderSandbox, withProviderAutoplay, withYoutubeCaptionsOff, YOUTUBE_EMBED_ORIGIN } from "./services/external-providers.js?v=20261218-0354";
 
 const MIN_RESUME_SECONDS = 3;
 const END_PROGRESS_MARGIN_SECONDS = 15;
@@ -904,7 +904,7 @@ async function loadRatingsFor(contentKey) {
     renderStarRow(dom.globalStars, avg, false);
     dom.ratingGlobalText.textContent = count
       ? `${avg.toFixed(1)} estrellas (${count} ${count === 1 ? "voto" : "votos"})`
-      : "Sin calificaciones aun. Se el primero en calificar.";
+      : "Sin calificaciones aún. Sé el primero en calificar.";
 
     const session = getKickSession();
     if (session) {
@@ -2169,7 +2169,7 @@ async function init() {
       poster: "",
       gradient: ["#3d2b10", "#8a6f2f"],
       code: "01",
-      title: "Volver a Movies",
+      title: "Volver a Películas",
       description: "Explorar películas disponibles.",
     })}
       ${createStoryCard({
@@ -3528,7 +3528,7 @@ async function loadSeasonEpisodesGrid(seasonNum) {
   grid.innerHTML = "";
 
   if (!episodes.length) {
-    grid.innerHTML = '<div class="ep-row-empty">Proximamente...</div>';
+    grid.innerHTML = '<div class="ep-row-empty">Próximamente...</div>';
     return;
   }
 

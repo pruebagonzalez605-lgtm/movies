@@ -66,7 +66,7 @@ function addBackToTopButtons() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "catalog-back-to-top";
-    button.setAttribute("aria-label", "Volver al inicio de esta seccion");
+    button.setAttribute("aria-label", "Volver al inicio de esta sección");
     button.innerHTML = '<span class="catalog-back-to-top-icon" aria-hidden="true">&uarr;</span> Volver arriba';
     button.addEventListener("click", () => {
       section.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -109,5 +109,5 @@ import("./shared/device.js")
 // El aviso de donaciones vive solo en las paginas de menu. player.html
 // comparte la navegacion, pero deliberadamente no carga este componente.
 if (document.body?.dataset.page && !["player", "aportes"].includes(document.body.dataset.page)) {
-  import("./shared/donation-prompt.js?v=20261218-0314").catch(() => {});
+  import("./shared/donation-prompt.js?v=20261218-0354").catch(() => {});
 }

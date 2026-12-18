@@ -4306,6 +4306,41 @@ html.tv-device .catalog-card { scroll-margin-inline: 40px; scroll-margin-block: 
   }
 }
 
+/* Lectura en la web (celular y PC): nada que haya que leer baja de 12px y las
+   etiquetas no pasan de peso 600. La TV define sus propios tamanos abajo. */
+html:not(.tv-device) .catalog-inline-copy span { font-size: 14px; line-height: 1.5; -webkit-line-clamp: 7; line-clamp: 7; }
+html:not(.tv-device) .catalog-inline-index { font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+html:not(.tv-device) :is(.catalog-inline-copy, .player-story-copy) strong,
+html:not(.tv-device) .search-result-copy h3,
+html:not(.tv-device) .catalog-modal-head h2,
+html:not(.tv-device) .donations-copy h1,
+html:not(.tv-device) .donor-board-header h2,
+html:not(.tv-device) .donations-copy .donations-thanks { font-weight: 600; }
+html:not(.tv-device) .catalog-back-to-top { min-height: 40px; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+html:not(.tv-device) .player-back-link { font-size: 14px; font-weight: 600; letter-spacing: 0; }
+html:not(.tv-device) .player-story-badge { font-size: 12px; }
+html:not(.tv-device) :is(.status, .rating-user-label, .rating-global-text, .rating-login-hint, .suggestion-login-hint, .suggestion-empty) { font-size: 13px; letter-spacing: 0; }
+html:not(.tv-device) .donor-sort-label { font-size: 13px; font-weight: 600; }
+html:not(.tv-device) .donor-table .donor-name { font-size: 14px; font-weight: 600; }
+html:not(.tv-device) .donor-table .donor-amount { font-weight: 600; }
+html:not(.tv-device) .donor-board-note { font-size: 13px; }
+
+/* Aportes: la tabla (min-width 520px) ensanchaba la columna y en celular
+   cortaba el texto y el QR. Ahora solo se desplaza la tabla. */
+html:not(.tv-device) .donations-page { grid-template-columns: minmax(0, 1fr); }
+
+/* Episodios: imagen y titulo a la misma altura en toda la fila, y las
+   columnas llenan el ancho de la ficha. */
+html:not(.tv-device) .catalog-inline-card { align-content: start; }
+html:not(.tv-device) .catalog-inline-grid:not(.catalog-inline-grid-posters) { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+
+/* Al pasar el mouse cambia el borde; la tarjeta no se mueve. */
+html:not(.tv-device) :is(.catalog-inline-card, .search-result-card, .player-story-card, .catalog-back-to-top):hover {
+  transform: none;
+  box-shadow: none;
+  border-color: #c8a469;
+}
+
 
 /* ==========================================================================
    INTERFAZ DE TV "10-FOOT" (solo html.tv-device; celular y PC no cambian)
