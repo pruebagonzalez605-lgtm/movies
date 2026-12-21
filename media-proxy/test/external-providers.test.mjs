@@ -11,6 +11,9 @@ test('each provider has separate movie and episode routes with the exact request
   assert.equal(episodes.length, TMDB_EMBED_PROVIDERS.length);
   assert.ok(movies.every(c => c.url.endsWith('/movie/57214') && c.resolveClean === true));
   assert.ok(episodes.every(c => c.url.endsWith('/tv/1405/8/12') && c.iframeEligible));
+  // Un capítulo partido en el catálogo: VidSrc recibe el número de TMDB.
+  const split = buildProviderCandidates({ kind: 'episode', tmdbId: 1408, season: 6, episode: 4, tmdbEpisode: 3 });
+  assert.ok(split.every(c => c.url.endsWith('/tv/1408/6/3')));
   for (const info of [{ kind: 'movie', tmdbId: '../movie' }, { kind: 'movie', tmdbId: -1 },
     { kind: 'episode', tmdbId: 1405, season: 1, episode: 0 },
     { kind: 'episode', tmdbId: 1405, season: -1, episode: 1 }]) {

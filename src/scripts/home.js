@@ -13,7 +13,7 @@ import {
   resolveItemGenre,
   getItemGenreSync,
   resolveItemDetails,
-} from "./shared/catalog-data.js?v=20261218-0354";
+} from "./shared/catalog-data.js?v=20261221-0021";
 import { genrePillHtml, applyGenrePillToCard } from "./ui/genre-filter.js";
 import { GENRE_BY_ID } from "./config/genres.js";
 import { isTvDevice } from "./shared/device.js";

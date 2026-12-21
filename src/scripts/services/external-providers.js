@@ -100,7 +100,8 @@ export function buildProviderCandidates(info) {
   const id = Number(info.tmdbId);
   if (!Number.isSafeInteger(id) || id <= 0) return [];
   const season = Number(info.season);
-  const episode = Number(info.episode);
+  // VidSrc numera como TMDB; el catálogo puede partir un capítulo en dos.
+  const episode = Number(info.tmdbEpisode ?? info.episode);
   if (info.kind === "episode" && (!Number.isSafeInteger(season) || season < 0
     || !Number.isSafeInteger(episode) || episode <= 0)) return [];
   return TMDB_EMBED_PROVIDERS.map(provider => ({

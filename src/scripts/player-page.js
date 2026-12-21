@@ -1,5 +1,5 @@
 import { resolveMediaUrl, MEDIA_CONFIG } from "./config/media.js";
-import { tmdbFindTvId, tmdbGetImdbId } from "./services/tmdb.js?v=20261218-0354";
+import { tmdbFindTvId, tmdbGetImdbId } from "./services/tmdb.js?v=20261221-0021";
 import {
   buildEpisodePlayerUrl,
   buildMoviePlayerUrl,
@@ -7,16 +7,17 @@ import {
   findMovieBySlug,
   findSeriesBySlug,
   getMovies,
+  mapCatalogEpisodeToTmdb,
   resolveMovieCardPoster,
   resolveSeriesCardPoster,
   slugify,
-} from "./shared/catalog-data.js?v=20261218-0354";
+} from "./shared/catalog-data.js?v=20261221-0021";
 import { getKickSession, initKickAuthUI, COMMUNITY_API, communityAuthHeaders } from "./shared/kick-auth-ui.js";
 import { isTvDevice, isNativeAppShell } from "./shared/device.js";
 import { remoteKey, seekVideo } from "./tv/media-controls.js";
-import { createControlsVisibility } from "./tv/controls-visibility.js?v=20261218-0354";
+import { createControlsVisibility } from "./tv/controls-visibility.js?v=20261221-0021";
 import { externalEmbedUrl, EXTERNAL_AD_NOTICE } from "./services/external-playback.js";
-import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, buildEmbed69Url, mergeProviderCandidates, getProviderSandbox, withProviderAutoplay, withYoutubeCaptionsOff, YOUTUBE_EMBED_ORIGIN } from "./services/external-providers.js?v=20261218-0354";
+import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, buildEmbed69Url, mergeProviderCandidates, getProviderSandbox, withProviderAutoplay, withYoutubeCaptionsOff, YOUTUBE_EMBED_ORIGIN } from "./services/external-providers.js?v=20261221-0021";
 
 const MIN_RESUME_SECONDS = 3;
 const END_PROGRESS_MARGIN_SECONDS = 15;
@@ -2223,11 +2224,15 @@ async function getExternalEmbedInfo() {
         playerConsole("warn", "No se pudo resolver tmdbId de la serie:", e);
       }
     }
+    // `episode` sigue la numeración del catálogo (la de MovieDays y embed69);
+    // `tmdbEpisode`, la de TMDB, para VidSrc y Cinehax.
+    const seasonData = (serie.seasons || []).find((item) => Number(item.season) === season);
     return tmdbId ? {
       kind: "episode",
       tmdbId,
       season,
       episode,
+      tmdbEpisode: mapCatalogEpisodeToTmdb(seasonData, episode).number,
       movieDaysType: serie.movieDaysType || "serie",
     } : null;
   }
@@ -3137,7 +3142,7 @@ async function fetchCinehaxCandidates(embedInfo) {
     type: embedInfo.kind === "episode" ? "tv" : "movie" });
   if (embedInfo.kind === "episode") {
     params.set("season", embedInfo.season);
-    params.set("episode", embedInfo.episode);
+    params.set("episode", embedInfo.tmdbEpisode ?? embedInfo.episode);
   }
   try {
     const response = await fetchSourceListing(`${proxyBase}/cinehax-fallback?${params}`, 14000);

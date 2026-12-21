@@ -166,7 +166,9 @@ export const SERIES = [
       { season: 3, srcs: Array(24).fill("") },
       { season: 4, srcs: Array(16).fill("") },
       { season: 5, srcs: Array(24).fill("") },
-      { season: 6, srcs: Array(21).fill("") },
+      // MovieDays y embed69 parten «Quebrado» (6x01, 88 min) en 6x01 y 6x02,
+      // así que la temporada tiene 22 capítulos y no los 21 de TMDB.
+      { season: 6, srcs: Array(22).fill(""), splitEpisodes: { 1: 2 } },
       { season: 7, srcs: Array(23).fill("") },
       { season: 8, srcs: Array(22).fill("") },
     ],
@@ -2681,6 +2683,22 @@ export const SERIES = [
       { season: 9, srcs: Array(16).fill("") },
       { season: 10, srcs: Array(22).fill("") },
       { season: 11, srcs: Array(24).fill("") },
+    ],
+  },
+  {
+    title: "Maxton Hall: Un mundo entre nosotros",
+    addedAt: "2026-12-21",
+    genre: "drama",
+    gradient: ["#1c1420", "#6e2f3f"],
+    tmdbShow: "Maxton Hall: Un mundo entre nosotros",
+    tmdbId: 250670,
+    tmdbYear: 2024,
+    poster: "https://image.tmdb.org/t/p/w500/zFiAQUrWfD0xdQzyMLDEqsKIHVQ.jpg",
+    seasons: [
+      { season: 1, srcs: Array(6).fill("") },
+      { season: 2, srcs: Array(6).fill("") },
+      // Van 4 de 6: el 3x05 y el 3x06 salen el 2026-12-23.
+      { season: 3, srcs: Array(4).fill("") },
     ],
   },
 ];

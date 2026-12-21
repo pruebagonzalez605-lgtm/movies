@@ -1,4 +1,4 @@
-import { MOVIES } from "../data/movies.js?v=20261218-0354";
+import { MOVIES } from "../data/movies.js?v=20261221-0021";
 import {
   GENRE_DEFINITIONS,
   GENRE_BY_ID,
@@ -15,7 +15,7 @@ let tmdbServicePromise = null;
 
 function loadTmdbService() {
   if (!tmdbServicePromise) {
-    tmdbServicePromise = import("../services/tmdb.js?v=20261218-0354")
+    tmdbServicePromise = import("../services/tmdb.js?v=20261221-0021")
       .catch((error) => {
         tmdbServicePromise = null;
         throw error;
@@ -26,7 +26,7 @@ function loadTmdbService() {
 
 function loadSeriesData() {
   if (!seriesDataPromise) {
-    seriesDataPromise = import("../data/series.js?v=20261218-0354")
+    seriesDataPromise = import("../data/series.js?v=20261221-0021")
       .then((module) => module.SERIES)
       .catch((error) => {
         seriesDataPromise = null;
@@ -340,6 +340,34 @@ async function autoDetectSeasonSrcs({ releaseTag, prefix, maxEpisodes = 20 }) {
   return srcs;
 }
 
+// Algunas fuentes en español parten un capítulo largo en dos (Dr. House
+// 6x01, «Quebrado», 88 min, llega como 6x01 y 6x02). La temporada lista las
+// partes por separado y `splitEpisodes` dice, con la numeración de TMDB,
+// cuántas partes trae cada capítulo partido: { 1: 2 }. Así el número del
+// catálogo coincide con MovieDays y embed69, y TMDB sigue dando el título.
+export function mapCatalogEpisodeToTmdb(season, catalogEpisode) {
+  const episode = Number(catalogEpisode);
+  const splits = season?.splitEpisodes;
+  if (!splits || !Number.isSafeInteger(episode) || episode <= 0) return { number: episode, part: 1, parts: 1 };
+  let listed = 0;
+  for (let number = 1; ; number += 1) {
+    const parts = Math.max(1, Math.floor(Number(splits[number])) || 1);
+    if (episode <= listed + parts) return { number, part: episode - listed, parts };
+    listed += parts;
+  }
+}
+
+function tmdbMetadataFor(season, tmdbEpisodes, catalogEpisode) {
+  const mapped = mapCatalogEpisodeToTmdb(season, catalogEpisode);
+  const metadata = tmdbEpisodes.find(item => item.episodeNumber === mapped.number);
+  if (!metadata || mapped.parts === 1) return metadata;
+  return {
+    ...metadata,
+    title: metadata.title ? `${metadata.title} (parte ${mapped.part})` : metadata.title,
+    runtime: metadata.runtime ? Math.round(metadata.runtime / mapped.parts) : metadata.runtime,
+  };
+}
+
 export async function ensureSeasonEpisodes(serie, season) {
   const tmdb = await loadTmdbService();
   if (season.episodes) {
@@ -350,7 +378,7 @@ export async function ensureSeasonEpisodes(serie, season) {
       if (tvId) {
         const tmdbEpisodes = await tmdb.tmdbGetSeasonEpisodes(tvId, season.season);
         season.episodes.forEach((episode, index) => {
-          const metadata = tmdbEpisodes.find(item => item.episodeNumber === index + 1);
+          const metadata = tmdbMetadataFor(season, tmdbEpisodes, index + 1);
           if (!episode.poster && metadata?.poster) {
             episode.poster = metadata.poster;
           }
@@ -378,7 +406,7 @@ export async function ensureSeasonEpisodes(serie, season) {
   const tmdbEpisodes = tvId ? await tmdb.tmdbGetSeasonEpisodes(tvId, season.season) : [];
 
   season.episodes = season.srcs.map((src, index) => {
-    const tmdbEpisode = tmdbEpisodes.find(episode => episode.episodeNumber === index + 1) || {};
+    const tmdbEpisode = tmdbMetadataFor(season, tmdbEpisodes, index + 1) || {};
     return {
       title: tmdbEpisode.title || `Episodio ${index + 1}`,
       description: tmdbEpisode.description || "",

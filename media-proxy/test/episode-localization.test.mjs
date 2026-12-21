@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tmdbGetSeasonEpisodes } from '../../src/scripts/services/tmdb.js';
 import { splitTranslationText } from '../../src/scripts/services/episode-text.js';
-import { ensureSeasonEpisodes } from '../../src/scripts/shared/catalog-data.js';
+import { ensureSeasonEpisodes, mapCatalogEpisodeToTmdb } from '../../src/scripts/shared/catalog-data.js';
 
 function setup(t, handler) {
   const previousFetch = globalThis.fetch;
@@ -96,4 +96,22 @@ test('catalog keeps source and episode numbers aligned when TMDB omits an episod
     [['El inicio', 'first.mp4'], ['Episodio 2', 'second.mp4'], ['El final', 'third.mp4']]);
   assert.equal(episodes[0].runtime, 42);
   assert.equal(episodes[0].airDate, '2020-01-01');
+});
+
+test('a split episode lists each part with the TMDB title and keeps later episodes aligned', async t => {
+  setup(t, url => {
+    if (url.pathname.includes('/search/')) return { results: [{ id: 990006 }] };
+    const english = url.searchParams.get('language') === 'en-US';
+    return { episodes: [
+      { episode_number: 1, name: english ? 'Broken' : 'Quebrado', overview: english ? 'House is in a hospital.' : 'House está internado.', runtime: 88 },
+      { episode_number: 2, name: english ? 'Epic fail' : 'Fracaso épico', overview: english ? 'He returns.' : 'Vuelve.', runtime: 44 },
+      { episode_number: 3, name: english ? 'The tyrant' : 'El dictador', overview: english ? 'A dictator.' : 'Un dictador.', runtime: 44 },
+    ] };
+  });
+  const season = { season: 6, srcs: ['', '', '', ''], splitEpisodes: { 1: 2 } };
+  const episodes = await ensureSeasonEpisodes({ title: 'Fixture split' }, season);
+  assert.deepEqual(episodes.map(ep => [ep.title, ep.runtime]),
+    [['Quebrado (parte 1)', 44], ['Quebrado (parte 2)', 44], ['Fracaso épico', 44], ['El dictador', 44]]);
+  assert.deepEqual([1, 2, 3, 4].map(n => mapCatalogEpisodeToTmdb(season, n).number), [1, 1, 2, 3]);
+  assert.deepEqual(mapCatalogEpisodeToTmdb({ season: 1 }, 5), { number: 5, part: 1, parts: 1 });
 });
