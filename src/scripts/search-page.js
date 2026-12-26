@@ -6,7 +6,7 @@ let catalogDataPromise = null;
 
 function loadCatalogData() {
   if (!catalogDataPromise) {
-    catalogDataPromise = import("./shared/catalog-data.js?v=20261221-0021")
+    catalogDataPromise = import("./shared/catalog-data.js?v=20261225-1832")
       .catch((error) => {
         catalogDataPromise = null;
         throw error;

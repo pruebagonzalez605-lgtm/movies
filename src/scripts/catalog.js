@@ -16,7 +16,7 @@ import {
   optimizePosterUrl,
   slugify,
   resolveItemDetails,
-} from "./shared/catalog-data.js?v=20261221-0021";
+} from "./shared/catalog-data.js?v=20261225-1832";
 import { GENRE_BY_ID } from "./config/genres.js";
 import { initKickAuthUI } from "./shared/kick-auth-ui.js";
 import { isTvDevice } from "./shared/device.js";

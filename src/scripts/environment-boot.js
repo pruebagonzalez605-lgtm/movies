@@ -10,9 +10,9 @@ function whenIdle(callback) {
 
 if (isTvDevice()) {
   whenIdle(() => import("./services/tv-app-prompt.js").catch(() => {}));
-  import("./tv/spatial-nav.js?v=20261221-0021").catch(() => {});
+  import("./tv/spatial-nav.js?v=20261225-1832").catch(() => {});
   // Interfaz 10-foot: barra lateral de secciones (no en el reproductor).
-  import("./tv/tv-shell.js?v=20261221-0021").catch(() => {});
+  import("./tv/tv-shell.js?v=20261225-1832").catch(() => {});
 }
 
 if (isNativeAppShell()) {

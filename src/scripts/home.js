@@ -1,5 +1,8 @@
 import {
+  buildEpisodePlayerUrl,
   buildMoviePlayerUrl,
+  findMovieBySlug,
+  getSeries,
   getFeaturedMovie,
   getMoviesSorted,
   getSagas,
@@ -13,7 +16,10 @@ import {
   resolveItemGenre,
   getItemGenreSync,
   resolveItemDetails,
-} from "./shared/catalog-data.js?v=20261221-0021";
+} from "./shared/catalog-data.js?v=20261225-1832";
+import {
+  HIDDEN_KEY, PROGRESS_KEY, buildContinueList, continueLabel, hideFromContinue, pendingKinds, readStoredMap,
+} from "./shared/watch-progress.js?v=20261225-1832";
 import { genrePillHtml, applyGenrePillToCard } from "./ui/genre-filter.js";
 import { GENRE_BY_ID } from "./config/genres.js";
 import { isTvDevice } from "./shared/device.js";
@@ -211,6 +217,88 @@ function renderSagas() {
   sagasGrid.classList.remove("is-pending");
 }
 
+/* ===== "Seguir viendo" (celular y PC) ===== */
+
+function createContinueCard(entry) {
+  const { item, kind, season, episode, titleKey, ratio } = entry;
+  const link = createPosterCard({
+    href: kind === "movie" ? buildMoviePlayerUrl(item) : buildEpisodePlayerUrl(item, season, episode),
+    title: item.title,
+    poster: item.poster && item.poster !== "..." ? item.poster : null,
+    resolvePoster: () => (kind === "movie" ? resolveMovieCardPoster(item) : resolveSeriesCardPoster(item)),
+    gradient: item.gradient,
+    isNew: false,
+    item: null,
+    kind,
+  });
+  const label = document.createElement("p");
+  label.textContent = continueLabel(entry);
+  link.querySelector("h3").after(label);
+  if (ratio) {
+    const bar = document.createElement("span");
+    bar.className = "continue-bar";
+    bar.style.setProperty("--watched", `${Math.round(ratio * 100)}%`);
+    link.querySelector(".catalog-card-art").append(bar);
+  }
+
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "continue-remove";
+  remove.setAttribute("aria-label", `Quitar ${item.title} de Seguir viendo`);
+  remove.title = "Quitar de la fila";
+  remove.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  const card = document.createElement("div");
+  card.className = "continue-card";
+  card.append(link, remove);
+  remove.addEventListener("click", () => {
+    hideFromContinue(titleKey);
+    const neighbor = card.nextElementSibling || card.previousElementSibling;
+    card.remove();
+    if (neighbor) neighbor.querySelector(".continue-remove").focus();
+    else {
+      removeContinueSection();
+      document.getElementById("homeMoviesMore")?.focus({ preventScroll: true });
+    }
+  });
+  return card;
+}
+
+function removeContinueSection() {
+  document.getElementById("homeContinue")?.remove();
+}
+
+/** index.html ya la pone si hay algo a medias; aqui, al volver con "Atras". */
+function ensureContinueSection() {
+  if (document.getElementById("homeContinue")) return;
+  const template = document.getElementById("homeContinueTemplate");
+  if (template) moviesGrid.closest(".home-rail").before(template.content.cloneNode(true));
+}
+
+async function renderContinue() {
+  if (!moviesGrid) return;
+  if (isTv) { removeContinueSection(); return; }
+  const progress = readStoredMap(PROGRESS_KEY);
+  const hidden = readStoredMap(HIDDEN_KEY);
+  const pending = pendingKinds(progress, hidden);
+  if (!pending.any) { removeContinueSection(); return; }
+
+  // El espacio se reserva antes de cargar las series: las filas no saltan.
+  ensureContinueSection();
+  const series = pending.series ? await getSeries().catch(() => []) : [];
+  const list = buildContinueList({
+    progress,
+    hidden,
+    findMovie: findMovieBySlug,
+    findSerie: (slug) => series.find((serie) => slugify(serie.title) === slug),
+  });
+  if (!list.length) { removeContinueSection(); return; }
+  const grid = document.getElementById("homeContinueGrid");
+  if (!grid) return;
+  grid.replaceChildren(...list.map(createContinueCard));
+  grid.classList.remove("is-pending");
+}
+
 /* ===== Interfaz de TV: el hero sigue a la tarjeta enfocada ===== */
 
 const TV_KIND = {
@@ -354,6 +442,9 @@ function initTvHero() {
 }
 
 renderMovies();
+renderContinue();
+// Al volver con "Atras" el navegador puede mostrar la pagina guardada.
+window.addEventListener("pageshow", (event) => { if (event.persisted) renderContinue(); });
 
 function runWhenNearViewport(node, callback) {
   if (!node) return;

@@ -1,5 +1,5 @@
 import { resolveMediaUrl, MEDIA_CONFIG } from "./config/media.js";
-import { tmdbFindTvId, tmdbGetImdbId } from "./services/tmdb.js?v=20261221-0021";
+import { tmdbFindTvId, tmdbGetDetails, tmdbGetImdbId } from "./services/tmdb.js?v=20261225-1832";
 import {
   buildEpisodePlayerUrl,
   buildMoviePlayerUrl,
@@ -11,13 +11,14 @@ import {
   resolveMovieCardPoster,
   resolveSeriesCardPoster,
   slugify,
-} from "./shared/catalog-data.js?v=20261221-0021";
+} from "./shared/catalog-data.js?v=20261225-1832";
+import { markFinished } from "./shared/watch-progress.js?v=20261225-1832";
 import { getKickSession, initKickAuthUI, COMMUNITY_API, communityAuthHeaders } from "./shared/kick-auth-ui.js";
 import { isTvDevice, isNativeAppShell } from "./shared/device.js";
 import { remoteKey, seekVideo } from "./tv/media-controls.js";
-import { createControlsVisibility } from "./tv/controls-visibility.js?v=20261221-0021";
+import { createControlsVisibility } from "./tv/controls-visibility.js?v=20261225-1832";
 import { externalEmbedUrl, EXTERNAL_AD_NOTICE } from "./services/external-playback.js";
-import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, buildEmbed69Url, mergeProviderCandidates, getProviderSandbox, withProviderAutoplay, withYoutubeCaptionsOff, YOUTUBE_EMBED_ORIGIN } from "./services/external-providers.js?v=20261221-0021";
+import { TMDB_EMBED_PROVIDERS, buildProviderCandidates, buildEmbed69Url, mergeProviderCandidates, getProviderSandbox, withProviderAutoplay, withYoutubeCaptionsOff, YOUTUBE_EMBED_ORIGIN } from "./services/external-providers.js?v=20261225-1832";
 
 const MIN_RESUME_SECONDS = 3;
 const END_PROGRESS_MARGIN_SECONDS = 15;
@@ -103,6 +104,7 @@ function restoreMediaSlotOverlays(container) {
 const state = {
   currentContentKey: null,
   currentProgressKey: null,
+  currentRuntime: 0, // segundos segun la ficha de TMDB; 0 si no se conoce
   currentContentTitle: null,
   currentBaseSrc: null,
   currentOriginalSrc: null,
@@ -944,11 +946,13 @@ async function submitRating(value) {
   }
 }
 
-function saveProgress(key, time, duration) {
+// `extra`: { approx, runtime } en fuentes externas, donde el minuto se estima
+// por reloj y la duracion sale de la ficha. Lo usa "Seguir viendo".
+function saveProgress(key, time, duration, extra = {}) {
   if (!key) return;
   try {
     const map = JSON.parse(localStorage.getItem("playback_progress") || "{}");
-    map[key] = { time, duration, updatedAt: Date.now() };
+    map[key] = { time, duration, updatedAt: Date.now(), ...(map[key]?.next ? { next: true } : {}), ...extra };
     localStorage.setItem("playback_progress", JSON.stringify(map));
     localStorage.setItem("last_watched_content", key);
   } catch {
@@ -1082,7 +1086,10 @@ function persistExternalProgress() {
   if (!state.currentProgressKey) return;
   const { time, duration } = state.externalProgress;
   if (time >= MIN_RESUME_SECONDS && (!duration || duration - time > END_PROGRESS_MARGIN_SECONDS)) {
-    saveProgress(state.currentProgressKey, time, duration);
+    saveProgress(state.currentProgressKey, time, duration, {
+      ...(state.externalMessageSeen ? {} : { approx: true }),
+      ...(state.currentRuntime ? { runtime: state.currentRuntime } : {}),
+    });
   }
 }
 
@@ -1123,6 +1130,7 @@ function bindExternalPlaybackTracking(contentKey) {
     state.externalMessageSeen = true;
     if (parsed.ended) {
       clearProgress(state.currentProgressKey);
+      markFinished(state.currentProgressKey, state.nextEpisodeTarget);
       // Solo en fullscreen: mostrar overlay / no auto-avanzar en ventana normal
       if (state.nextEpisodeTarget && isPlayerFullscreen()) showNextEpisodeOverlay();
       return;
@@ -1317,6 +1325,15 @@ async function renderMoviePlayer(movie) {
     }))
     .join("");
 
+  // La duracion llega aparte: no debe retrasar el reproductor.
+  const contentKey = `movie:${slugify(movie.title)}`;
+  state.currentRuntime = 0;
+  tmdbGetDetails("movie", { title: movie.tmdbTitle || movie.title, year: movie.tmdbYear, tmdbId: movie.tmdbId })
+    .then((details) => {
+      if (state.currentProgressKey === contentKey) state.currentRuntime = (Number(details?.runtime) || 0) * 60;
+    })
+    .catch(() => {});
+
   await mountPlayer({
     media: movie,
     title: movie.title,
@@ -1325,7 +1342,7 @@ async function renderMoviePlayer(movie) {
     gradient: movie.gradient || ["#1c1c22", "#141419"],
     meta: ["Movie", movie.code ? `Código ${movie.code}` : "Selección actual", movie.saga || "Vista individual"],
     backHref: "./movies.html",
-    contentKey: `movie:${slugify(movie.title)}`,
+    contentKey,
     relatedHtml: relatedMovies,
     collectionTitle: movie.saga ? `Películas de ${movie.saga}` : "Seguir explorando",
   });
@@ -1576,6 +1593,7 @@ async function renderEpisodePlayer(serie, seasonNumber, episodeNumber) {
     }))
     .join("");
 
+  state.currentRuntime = (Number(episode.runtime) || 0) * 60;
   await mountPlayer({
     media: episode,
     title: `${serie.title} - ${episode.title || `Episodio ${episodeNumber}`}`,
@@ -1730,7 +1748,10 @@ function bindVideoEvents(video) {
   });
 
   video.addEventListener("ended", () => {
-    if (state.currentProgressKey) clearProgress(state.currentProgressKey);
+    if (state.currentProgressKey) {
+      clearProgress(state.currentProgressKey);
+      markFinished(state.currentProgressKey, state.nextEpisodeTarget);
+    }
     // Solo en fullscreen: auto-siguiente. En ventana normal el episodio termina y listo.
     if (state.nextEpisodeTarget && isPlayerFullscreen()) {
       playNextEpisode();

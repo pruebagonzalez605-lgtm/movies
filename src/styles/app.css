@@ -4341,6 +4341,20 @@ html:not(.tv-device) :is(.catalog-inline-card, .search-result-card, .player-stor
   border-color: #c8a469;
 }
 
+/* "Seguir viendo" (inicio, solo web: home.js no crea la fila en TV). */
+.continue-card { position: relative; min-width: 0; scroll-snap-align: start; }
+.home-rail .continue-card .catalog-card-copy p { display: block; margin: 0; color: var(--text-dim); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.continue-bar { position: absolute; inset: auto 0 0; z-index: 2; height: 4px; background: rgba(246,245,241,.3); }
+.continue-bar::before { content: ""; display: block; width: var(--watched, 0%); height: 100%; background: var(--accent); }
+.continue-remove { position: absolute; top: 0; right: 0; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #f6f5f1; cursor: pointer; }
+.continue-remove::before { content: ""; position: absolute; inset: 6px; z-index: -1; border-radius: 50%; background: rgba(8,10,14,.78); transition: background-color .16s cubic-bezier(0.22, 1, 0.36, 1); }
+.continue-remove:hover::before { background: #080a0e; }
+.continue-remove:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 50%; }
+@media (hover: hover) and (pointer: fine) {
+  .continue-remove { opacity: 0; transition: opacity .16s cubic-bezier(0.22, 1, 0.36, 1); }
+  .continue-card:hover .continue-remove, .continue-card:focus-within .continue-remove { opacity: 1; }
+}
+
 
 /* ==========================================================================
    INTERFAZ DE TV "10-FOOT" (solo html.tv-device; celular y PC no cambian)

@@ -31,7 +31,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="./site.webmanifest">
-  <link rel="stylesheet" href="./src/styles/app.css?v=20261221-0021">
+  <link rel="stylesheet" href="./src/styles/app.css?v=20261225-1832">
 </head>
 
 <body data-page="home">
@@ -106,11 +106,38 @@
       <div class="catalog-grid is-pending" id="homeSagasGrid"></div>
     </section>
   </main>
+  <!-- "Seguir viendo" (celular y PC): home.js la llena. Fuera de <main> para que la TV no cambie. -->
+  <template id="homeContinueTemplate">
+    <section class="catalog-section home-rail" id="homeContinue" aria-labelledby="homeContinueHeading">
+      <div class="home-rail-heading">
+        <div><span class="home-rail-eyebrow">Lo que dejaste a medias</span><h2 id="homeContinueHeading">Seguir viendo</h2></div>
+      </div>
+      <div class="catalog-grid is-pending" id="homeContinueGrid"></div>
+    </section>
+  </template>
+  <script>
+    /* Reserva el espacio de "Seguir viendo" antes de pintar, si hay algo a
+       medias en este dispositivo, para que las demas filas no salten. Las
+       reglas completas estan en src/scripts/shared/watch-progress.js. */
+    (function () {
+      try {
+        if (document.documentElement.classList.contains("tv-device")) return;
+        var progress = JSON.parse(localStorage.getItem("playback_progress") || "{}");
+        var hidden = JSON.parse(localStorage.getItem("continue_hidden") || "{}");
+        var pending = Object.keys(progress).some(function (key) {
+          var entry = progress[key];
+          return /^(movie|series):/.test(key) && (entry.time >= 60 || entry.next)
+            && entry.updatedAt > (hidden[key.replace(/:s\d+:e\d+$/, "")] || 0);
+        });
+        if (pending) document.querySelector(".home-rail").before(document.getElementById("homeContinueTemplate").content.cloneNode(true));
+      } catch (e) {}
+    })();
+  </script>
 
-  <script type="module" src="./src/scripts/nav.js?v=20261221-0021"></script>
-  <script type="module" src="./src/scripts/environment-boot.js?v=20261221-0021"></script>
-  <script type="module" src="./src/scripts/search-ui.js?v=20261221-0021"></script>
-  <script type="module" src="./src/scripts/home.js?v=20261221-0021"></script>
+  <script type="module" src="./src/scripts/nav.js?v=20261225-1832"></script>
+  <script type="module" src="./src/scripts/environment-boot.js?v=20261225-1832"></script>
+  <script type="module" src="./src/scripts/search-ui.js?v=20261225-1832"></script>
+  <script type="module" src="./src/scripts/home.js?v=20261225-1832"></script>
   <script type="module" src="./src/scripts/kick-home.js"></script>
 </body>
 

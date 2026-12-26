@@ -143,6 +143,7 @@ export async function tmdbGetDetails(kind, { title, year, tmdbId } = {}) {
       backdrop: result.backdrop_path ? TMDB_BACKDROP_BASE + result.backdrop_path : null,
       overview: typeof result.overview === "string" ? result.overview.trim() : "",
       year: String(result.release_date || result.first_air_date || "").slice(0, 4) || null,
+      runtime: Number(result.runtime) || null,
     } : null;
     tmdbCacheSet(cacheKey, details);
     return details;

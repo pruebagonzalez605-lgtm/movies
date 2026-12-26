@@ -2697,8 +2697,7 @@ export const SERIES = [
     seasons: [
       { season: 1, srcs: Array(6).fill("") },
       { season: 2, srcs: Array(6).fill("") },
-      // Van 4 de 6: el 3x05 y el 3x06 salen el 2026-12-23.
-      { season: 3, srcs: Array(4).fill("") },
+      { season: 3, srcs: Array(6).fill("") },
     ],
   },
 ];
